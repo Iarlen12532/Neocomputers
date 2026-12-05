@@ -7,7 +7,12 @@ plugins {
 version = mod_version
 group = mod_group_id
 
-repositories { mavenLocal() }
+repositories {
+    mavenLocal()
+    mavenCentral()
+}
+
+configurations { shade }
 
 base { archivesName = mod_id }
 
@@ -46,7 +51,15 @@ neoForge {
 sourceSets.main.resources { srcDir 'src/generated/resources' }
 
 dependencies {
-    // Fase 2: VM Lua (LuaJ ou JNLua) entra aqui, empacotada com jarJar.
+    // Fase 2: VM Lua em Java puro (LuaJ), embutida no jar do mod.
+    shade 'org.luaj:luaj-jse:3.0.1'
+    implementation 'org.luaj:luaj-jse:3.0.1'
+}
+
+jar {
+    from { configurations.shade.collect { it.isDirectory() ? it : zipTree(it) } }
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    exclude 'META-INF/*.SF', 'META-INF/*.DSA', 'META-INF/*.RSA'
 }
 
 tasks.withType(ProcessResources).configureEach {

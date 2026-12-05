@@ -2,7 +2,9 @@ package com.neocomputers.datagen;
 
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.registry.ModBlocks;
+import net.minecraft.core.Direction;
 import net.minecraft.data.PackOutput;
+import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
@@ -13,34 +15,38 @@ public class ModBlockStateProvider extends BlockStateProvider {
         super(out, NeoComputers.MOD_ID, files);
     }
 
+    private ResourceLocation t(String n) { return modLoc("block/" + n); }
+
     @Override
     protected void registerStatesAndModels() {
-        orientable("computer_case");
-        orientable("monitor");
+        // Gabinete: norte = frente, sul = costas (ventoinha), lados, topo/base.
+        BlockModelBuilder cs = models().cube("computer_case",
+                t("computer_case_top"), t("computer_case_top"),
+                t("computer_case_front"), t("computer_case_back"),
+                t("computer_case_side"), t("computer_case_side"))
+                .texture("particle", t("computer_case_side"));
+        horizontalBlock(ModBlocks.COMPUTER_CASE.get(), cs);
+
+        BlockModelBuilder mon = models().cube("monitor",
+                t("monitor_back"), t("monitor_back"),
+                t("monitor_front"), t("monitor_back"),
+                t("monitor_back"), t("monitor_back"))
+                .texture("particle", t("monitor_back"));
+        horizontalBlock(ModBlocks.MONITOR.get(), mon);
 
         BlockModelBuilder kb = models().getBuilder("keyboard")
                 .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
-                .texture("particle", modLoc("block/keyboard_top"))
-                .texture("top", modLoc("block/keyboard_top"))
-                .texture("side", modLoc("block/keyboard_side"));
-        kb.element().from(2, 0, 2).to(14, 2, 14)
-                .face(net.minecraft.core.Direction.UP).texture("#top").end()
-                .face(net.minecraft.core.Direction.NORTH).texture("#side").end()
-                .face(net.minecraft.core.Direction.SOUTH).texture("#side").end()
-                .face(net.minecraft.core.Direction.EAST).texture("#side").end()
-                .face(net.minecraft.core.Direction.WEST).texture("#side").end()
-                .face(net.minecraft.core.Direction.DOWN).texture("#side").end()
+                .texture("particle", t("keyboard_side"))
+                .texture("top", t("keyboard_top"))
+                .texture("side", t("keyboard_side"));
+        kb.element().from(1, 0, 3).to(15, 2, 13)
+                .face(Direction.UP).texture("#top").end()
+                .face(Direction.NORTH).texture("#side").end()
+                .face(Direction.SOUTH).texture("#side").end()
+                .face(Direction.EAST).texture("#side").end()
+                .face(Direction.WEST).texture("#side").end()
+                .face(Direction.DOWN).texture("#side").end()
                 .end();
         horizontalBlock(ModBlocks.KEYBOARD.get(), kb);
-    }
-
-    private void orientable(String name) {
-        var block = net.minecraft.core.registries.BuiltInRegistries.BLOCK
-                .get(net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(NeoComputers.MOD_ID, name));
-        ModelFile model = models().orientable(name,
-                modLoc("block/" + name + "_side"),
-                modLoc("block/" + name + "_front"),
-                modLoc("block/" + name + "_top"));
-        horizontalBlock(block, model);
     }
 }

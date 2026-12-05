@@ -9,6 +9,11 @@ import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.config.ModConfig;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.RegisterCommandsEvent;
+import net.neoforged.neoforge.event.server.ServerStoppingEvent;
+import com.neocomputers.core.NCCommands;
+import com.neocomputers.vm.MachineManager;
 import org.slf4j.Logger;
 import com.mojang.logging.LogUtils;
 
@@ -23,6 +28,8 @@ public class NeoComputers {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, NCConfig.SPEC);
-        LOGGER.info("NeoComputers carregado (fase 1).");
+        NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> NCCommands.register(e));
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> MachineManager.shutdown());
+        LOGGER.info("NeoComputers carregado (fase 2).");
     }
 }

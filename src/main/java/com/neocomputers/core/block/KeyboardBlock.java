@@ -14,7 +14,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 public class KeyboardBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<KeyboardBlock> CODEC = simpleCodec(KeyboardBlock::new);
-    private static final VoxelShape SHAPE = Block.box(2, 0, 2, 14, 2, 14); // simetrico: vale p/ qualquer rotacao
+    private static final VoxelShape SHAPE_NS = Block.box(1, 0, 3, 15, 2, 13);
+    private static final VoxelShape SHAPE_EW = Block.box(3, 0, 1, 13, 2, 15);
 
     public KeyboardBlock(Properties props) {
         super(props);
@@ -35,5 +36,7 @@ public class KeyboardBlock extends HorizontalDirectionalBlock {
     }
 
     @Override
-    protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) { return SHAPE; }
+    protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
+        return s.getValue(FACING).getAxis() == Direction.Axis.X ? SHAPE_EW : SHAPE_NS;
+    }
 }
