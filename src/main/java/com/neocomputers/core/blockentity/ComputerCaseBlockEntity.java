@@ -1,21 +1,33 @@
 package com.neocomputers.core.blockentity;
 
+import com.neocomputers.core.NCConfig;
 import com.neocomputers.core.registry.ModBlockEntities;
+import com.neocomputers.network.FrameCodec;
+import com.neocomputers.network.FramePayload;
 import com.neocomputers.vm.EepromData;
 import com.neocomputers.vm.LuaMachine;
+import com.neocomputers.vm.ScreenBuffer;
 import com.neocomputers.vm.components.EepromComponent;
+import com.neocomputers.vm.components.GpuComponent;
+import java.util.ArrayList;
+import java.util.List;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.state.BlockState;
+import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Gabinete: hospeda a maquina Lua (Fase 2). Sem tela ainda: a saida vai pro chat. */
+/** Gabinete: hospeda a maquina Lua, a EEPROM e o framebuffer da tela (monitores vizinhos mostram). */
 public class ComputerCaseBlockEntity extends AddressedBlockEntity {
     private final EepromData eeprom = new EepromData();
+    private final ScreenBuffer screen =
+            new ScreenBuffer(NCConfig.SCREEN_DEFAULT_WIDTH.get(), NCConfig.SCREEN_DEFAULT_HEIGHT.get());
     private LuaMachine machine;
     private boolean powered;
 
@@ -28,10 +40,24 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
 
     private LuaMachine machine() {
         if (machine == null) {
-            machine = new LuaMachine(getAddress().toString());
-            machine.addComponent(new EepromComponent(getAddress().toString(), eeprom));
+            String addr = getAddress().toString();
+            machine = new LuaMachine(addr);
+            machine.addComponent(new EepromComponent(addr, eeprom));
+            machine.addComponent(new GpuComponent(addr, screen));
         }
         return machine;
+    }
+
+    /** Dados sincronizados com a interface (0 = ligado, 1 = estado da VM). */
+    public ContainerData menuData() {
+        return new ContainerData() {
+            @Override public int get(int i) {
+                if (i == 0) return powered ? 1 : 0;
+                return machine == null ? 0 : machine.state().ordinal();
+            }
+            @Override public void set(int i, int v) { }
+            @Override public int getCount() { return 2; }
+        };
     }
 
     public void togglePower(ServerPlayer player) {
@@ -39,11 +65,10 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         if (powered) {
             powered = false;
             m.stop();
-            player.sendSystemMessage(Component.literal("[NC] Desligado."));
         } else {
             powered = true;
             m.reset();
-            player.sendSystemMessage(Component.literal("[NC] Ligando..."));
+            screen.clear(0);
         }
         setChanged();
     }
@@ -59,11 +84,19 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         if (level instanceof ServerLevel sl) be.tickServer(sl);
     }
 
+    private boolean hasMonitor(ServerLevel level) {
+        for (Direction d : Direction.values()) {
+            if (level.getBlockEntity(getBlockPos().relative(d)) instanceof MonitorBlockEntity) return true;
+        }
+        return false;
+    }
+
     private void tickServer(ServerLevel level) {
         LuaMachine m = machine();
+        long t = level.getGameTime();
         if (powered) {
             switch (m.state()) {
-                case NEW -> m.start(eeprom.codeOrDefault(), level.getGameTime());
+                case NEW -> m.start(eeprom.codeOrDefault(), t);
                 case STOPPED -> {
                     if (m.consumeReboot()) m.reset();
                     else { powered = false; setChanged(); }
@@ -72,7 +105,7 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
                 default -> { }
             }
         }
-        m.tick(level.getGameTime());
+        m.tick(t);
 
         String line;
         while ((line = m.pollOutput()) != null) {
@@ -81,7 +114,24 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
                 if (p.blockPosition().closerThan(getBlockPos(), 32)) p.sendSystemMessage(msg);
             }
         }
+
+        // Frame: ~6 vezes por segundo quando mudou, e um refresh a cada 2 s.
+        boolean due = (screen.isDirty() && t % 3 == 0) || t % 40 == 0;
+        if (due && hasMonitor(level)) sendFrame(level);
+
         if (eeprom.dirty) { eeprom.dirty = false; setChanged(); }
+    }
+
+    private void sendFrame(ServerLevel level) {
+        List<ServerPlayer> near = new ArrayList<>();
+        for (ServerPlayer p : level.players()) {
+            if (p.blockPosition().closerThan(getBlockPos(), 48)) near.add(p);
+        }
+        if (near.isEmpty()) return;
+        ScreenBuffer.Snapshot s = screen.snapshot();
+        screen.clearDirty();
+        FramePayload payload = new FramePayload(getBlockPos(), s.w(), s.h(), FrameCodec.compress(s));
+        for (ServerPlayer p : near) PacketDistributor.sendToPlayer(p, payload);
     }
 
     @Override

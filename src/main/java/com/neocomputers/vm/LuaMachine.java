@@ -20,6 +20,7 @@ import org.luaj.vm2.lib.Bit32Lib;
 import org.luaj.vm2.lib.BaseLib;
 import org.luaj.vm2.lib.CoroutineLib;
 import org.luaj.vm2.lib.DebugLib;
+import org.luaj.vm2.lib.PackageLib;
 import org.luaj.vm2.lib.StringLib;
 import org.luaj.vm2.lib.TableLib;
 import org.luaj.vm2.lib.VarArgFunction;
@@ -82,7 +83,7 @@ public final class LuaMachine {
             pending = Pending.NONE;
             state = State.RUNNING;
         } catch (Throwable t) {
-            crash("falha ao iniciar: " + t);
+            crash("falha ao iniciar: " + (t instanceof LuaError ? t.getMessage() : t.toString()));
         }
     }
 
@@ -166,6 +167,7 @@ public final class LuaMachine {
     private void build(String code) {
         Globals g = new Globals();
         g.load(new BaseLib());
+        g.load(new PackageLib()); // as outras libs registram-se em package.loaded
         g.load(new Bit32Lib());
         g.load(new TableLib());
         g.load(new StringLib());
@@ -177,6 +179,8 @@ public final class LuaMachine {
         // sem acesso a arquivos / modulos
         g.set("dofile", LuaValue.NIL);
         g.set("loadfile", LuaValue.NIL);
+        g.set("require", LuaValue.NIL);
+        g.set("package", LuaValue.NIL);
 
         LuaValue coLib = g.get("coroutine");
         this.resumeFn = coLib.get("resume");

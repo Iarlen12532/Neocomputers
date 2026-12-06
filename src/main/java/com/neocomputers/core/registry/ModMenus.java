@@ -1,0 +1,18 @@
+package com.neocomputers.core.registry;
+
+import com.neocomputers.NeoComputers;
+import com.neocomputers.core.menu.CaseMenu;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.world.inventory.MenuType;
+import net.neoforged.neoforge.common.extensions.IMenuTypeExtension;
+import net.neoforged.neoforge.registries.DeferredRegister;
+import java.util.function.Supplier;
+
+public final class ModMenus {
+    public static final DeferredRegister<MenuType<?>> MENUS = DeferredRegister.create(BuiltInRegistries.MENU, NeoComputers.MOD_ID);
+
+    public static final Supplier<MenuType<CaseMenu>> CASE =
+            MENUS.register("computer_case", () -> IMenuTypeExtension.create(CaseMenu::new));
+
+    private ModMenus() {}
+}

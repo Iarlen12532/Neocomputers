@@ -2,7 +2,7 @@ from PIL import Image
 import colorsys, sys, os
 SRC="./oc_extraido/assets/opencomputers/textures/blocks/"
 DST="./src/main/resources/assets/neocomputers/textures/block/"
-def tone(im, lift=0.30, gain=1.05, tint=(0.97,1.0,1.05)):
+def tone(im, lift=0.15, gain=1.02, tint=(0.97,1.0,1.05)):
     im=im.convert("RGBA"); px=im.load()
     for y in range(im.height):
         for x in range(im.width):

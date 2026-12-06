@@ -2,7 +2,12 @@ package com.neocomputers.core.block;
 
 import com.mojang.serialization.MapCodec;
 import com.neocomputers.core.blockentity.MonitorBlockEntity;
+import com.neocomputers.client.ClientHooks;
 import net.minecraft.core.BlockPos;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.core.Direction;
 import net.minecraft.world.item.context.BlockPlaceContext;
 import net.minecraft.world.level.block.BaseEntityBlock;
@@ -42,5 +47,11 @@ public class MonitorBlock extends BaseEntityBlock {
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) {
         return new MonitorBlockEntity(pos, state);
+    }
+
+    @Override
+    protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (level.isClientSide) ClientHooks.openMonitor(level, pos);
+        return InteractionResult.sidedSuccess(level.isClientSide);
     }
 }

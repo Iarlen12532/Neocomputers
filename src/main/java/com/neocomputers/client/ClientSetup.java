@@ -1,0 +1,25 @@
+package com.neocomputers.client;
+
+import com.neocomputers.NeoComputers;
+import com.neocomputers.core.registry.ModBlockEntities;
+import com.neocomputers.core.registry.ModMenus;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.SubscribeEvent;
+import net.neoforged.fml.common.EventBusSubscriber;
+import net.neoforged.neoforge.client.event.EntityRenderersEvent;
+import net.neoforged.neoforge.client.event.RegisterMenuScreensEvent;
+
+@EventBusSubscriber(modid = NeoComputers.MOD_ID, bus = EventBusSubscriber.Bus.MOD, value = Dist.CLIENT)
+public final class ClientSetup {
+    @SubscribeEvent
+    public static void screens(RegisterMenuScreensEvent e) {
+        e.register(ModMenus.CASE.get(), CaseScreen::new);
+    }
+
+    @SubscribeEvent
+    public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
+        e.registerBlockEntityRenderer(ModBlockEntities.MONITOR.get(), MonitorRenderer::new);
+    }
+
+    private ClientSetup() {}
+}

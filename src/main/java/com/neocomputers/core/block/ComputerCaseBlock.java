@@ -5,7 +5,10 @@ import com.neocomputers.core.blockentity.ComputerCaseBlockEntity;
 import com.neocomputers.core.registry.ModBlockEntities;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
+import com.neocomputers.core.menu.CaseMenu;
+import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.context.BlockPlaceContext;
@@ -56,7 +59,10 @@ public class ComputerCaseBlock extends BaseEntityBlock {
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
         if (!level.isClientSide && player instanceof ServerPlayer sp
                 && level.getBlockEntity(pos) instanceof ComputerCaseBlockEntity be) {
-            be.togglePower(sp);
+            sp.openMenu(new SimpleMenuProvider(
+                    (id, inv, p) -> new CaseMenu(id, inv, pos, be.menuData()),
+                    Component.translatable("block.neocomputers.computer_case")),
+                    buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
     }

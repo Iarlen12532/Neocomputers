@@ -11,6 +11,10 @@ public final class NCConfig {
     public static final ModConfigSpec.IntValue VM_THREADS;
     public static final ModConfigSpec.DoubleValue COMPUTER_ENERGY_PER_TICK;
     public static final ModConfigSpec.BooleanValue ENABLE_ENERGY;
+    public static final ModConfigSpec.IntValue SCREEN_DEFAULT_WIDTH;
+    public static final ModConfigSpec.IntValue SCREEN_DEFAULT_HEIGHT;
+    public static final ModConfigSpec.IntValue SCREEN_MAX_WIDTH;
+    public static final ModConfigSpec.IntValue SCREEN_MAX_HEIGHT;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -28,6 +32,13 @@ public final class NCConfig {
         ENABLE_ENERGY = b.define("enableEnergy", true);
         COMPUTER_ENERGY_PER_TICK = b.comment("Consumo base de um computador ligado (FE/tick).")
                 .defineInRange("computerEnergyPerTick", 0.5, 0.0, 10_000.0);
+        b.pop();
+        b.push("screen");
+        SCREEN_DEFAULT_WIDTH = b.comment("Resolucao inicial do monitor (pixels).").defineInRange("defaultWidth", 320, 16, 1024);
+        SCREEN_DEFAULT_HEIGHT = b.defineInRange("defaultHeight", 200, 16, 1024);
+        SCREEN_MAX_WIDTH = b.comment("Resolucao maxima que o Lua pode pedir (largura*altura*3 deve caber em ~900 KB).")
+                .defineInRange("maxWidth", 640, 16, 1024);
+        SCREEN_MAX_HEIGHT = b.defineInRange("maxHeight", 400, 16, 1024);
         b.pop();
         SPEC = b.build();
     }
