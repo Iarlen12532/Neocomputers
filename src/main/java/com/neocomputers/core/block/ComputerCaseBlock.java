@@ -60,11 +60,19 @@ public class ComputerCaseBlock extends BaseEntityBlock {
         if (!level.isClientSide && player instanceof ServerPlayer sp
                 && level.getBlockEntity(pos) instanceof ComputerCaseBlockEntity be) {
             sp.openMenu(new SimpleMenuProvider(
-                    (id, inv, p) -> new CaseMenu(id, inv, pos, be.menuData()),
+                    (id, inv, p) -> new CaseMenu(id, inv, pos, be.menuData(), be.inventory()),
                     Component.translatable("block.neocomputers.computer_case")),
                     buf -> buf.writeBlockPos(pos));
         }
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ComputerCaseBlockEntity be) {
+            be.dropContents(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override

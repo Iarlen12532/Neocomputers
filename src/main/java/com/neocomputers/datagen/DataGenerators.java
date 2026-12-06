@@ -24,6 +24,7 @@ public final class DataGenerators {
         gen.addProvider(event.includeClient(), new ModLangProvider(out, "en_us"));
         gen.addProvider(event.includeClient(), new ModLangProvider(out, "pt_br"));
         gen.addProvider(event.includeServer(), ModLootTables.create(out, lookup));
+        gen.addProvider(event.includeServer(), new ModRecipes(out, lookup));
     }
 
     private DataGenerators() {}

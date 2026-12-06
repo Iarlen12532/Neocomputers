@@ -1,0 +1,24 @@
+package com.neocomputers.core.registry;
+
+import com.neocomputers.NeoComputers;
+import com.neocomputers.core.data.EepromContent;
+import com.neocomputers.core.data.PageContent;
+import java.util.function.Supplier;
+import net.minecraft.core.component.DataComponentType;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.neoforged.neoforge.registries.DeferredRegister;
+
+public final class ModDataComponents {
+    public static final DeferredRegister<DataComponentType<?>> TYPES =
+            DeferredRegister.create(BuiltInRegistries.DATA_COMPONENT_TYPE, NeoComputers.MOD_ID);
+
+    public static final Supplier<DataComponentType<EepromContent>> EEPROM = TYPES.register("eeprom", () ->
+            DataComponentType.<EepromContent>builder()
+                    .persistent(EepromContent.CODEC).networkSynchronized(EepromContent.STREAM_CODEC).build());
+
+    public static final Supplier<DataComponentType<PageContent>> PAGE = TYPES.register("page", () ->
+            DataComponentType.<PageContent>builder()
+                    .persistent(PageContent.CODEC).networkSynchronized(PageContent.STREAM_CODEC).build());
+
+    private ModDataComponents() {}
+}

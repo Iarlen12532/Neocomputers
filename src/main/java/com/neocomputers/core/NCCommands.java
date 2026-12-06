@@ -53,8 +53,10 @@ public final class NCCommands {
             c.getSource().sendFailure(Component.literal("Codigo grande demais (max " + EepromData.CODE_MAX + ")."));
             return 0;
         }
-        be.eeprom().code = code;
-        be.eeprom().dirty = true;
+        if (!be.flashEeprom(code)) {
+            c.getSource().sendFailure(Component.literal("O gabinete nao tem EEPROM."));
+            return 0;
+        }
         c.getSource().sendSuccess(() -> Component.literal(
                 code.isEmpty() ? "EEPROM restaurada ao padrao. Desligue e ligue o computador."
                                : "EEPROM gravada. Desligue e ligue o computador."), false);

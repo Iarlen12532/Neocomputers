@@ -2,6 +2,7 @@ package com.neocomputers.datagen;
 
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.registry.ModBlocks;
+import com.neocomputers.core.registry.ModItems;
 import net.minecraft.data.PackOutput;
 import net.neoforged.neoforge.common.data.LanguageProvider;
 
@@ -13,11 +14,28 @@ public class ModLangProvider extends LanguageProvider {
         this.pt = locale.equals("pt_br");
     }
 
+    private String t(String en, String ptbr) { return pt ? ptbr : en; }
+
     @Override
     protected void addTranslations() {
         add("itemGroup.neocomputers", "NeoComputers");
-        add(ModBlocks.COMPUTER_CASE.get(), pt ? "Gabinete" : "Computer Case");
-        add(ModBlocks.MONITOR.get(), pt ? "Monitor" : "Monitor");
-        add(ModBlocks.KEYBOARD.get(), pt ? "Teclado" : "Keyboard");
+        add(ModBlocks.COMPUTER_CASE.get(), t("Computer Case", "Gabinete"));
+        add(ModBlocks.MONITOR.get(), "Monitor");
+        add(ModBlocks.KEYBOARD.get(), t("Keyboard", "Teclado"));
+        add(ModBlocks.COMPACT_COMPUTER.get(), t("Compact Computer", "Computador Compacto"));
+        add(ModBlocks.ROUTER.get(), t("Router", "Roteador"));
+        add(ModBlocks.PRINTER.get(), t("Printer", "Impressora"));
+        add(ModBlocks.CHAIR.get(), t("Office Chair", "Cadeira de Escritorio"));
+        add(ModItems.CPU_1.get(), t("Processor (Tier 1)", "Processador (Tier 1)"));
+        add(ModItems.CPU_2.get(), t("Processor (Tier 2)", "Processador (Tier 2)"));
+        add(ModItems.CPU_3.get(), t("Processor (Tier 3)", "Processador (Tier 3)"));
+        add(ModItems.MEMORY_1.get(), t("Memory (Tier 1)", "Memoria (Tier 1)"));
+        add(ModItems.MEMORY_2.get(), t("Memory (Tier 2)", "Memoria (Tier 2)"));
+        add(ModItems.MEMORY_3.get(), t("Memory (Tier 3)", "Memoria (Tier 3)"));
+        add(ModItems.GPU_1.get(), t("Graphics Card (Tier 1)", "Placa de Video (Tier 1)"));
+        add(ModItems.GPU_2.get(), t("Graphics Card (Tier 2)", "Placa de Video (Tier 2)"));
+        add(ModItems.GPU_3.get(), t("Graphics Card (Tier 3)", "Placa de Video (Tier 3)"));
+        add(ModItems.EEPROM.get(), "EEPROM");
+        add(ModItems.PRINTED_PAGE.get(), t("Printed Page", "Pagina Impressa"));
     }
 }

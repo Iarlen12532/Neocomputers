@@ -2,6 +2,8 @@ package com.neocomputers.client;
 
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.registry.ModBlockEntities;
+import com.neocomputers.core.registry.ModEntities;
+import net.minecraft.client.renderer.entity.NoopRenderer;
 import com.neocomputers.core.registry.ModMenus;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -19,6 +21,8 @@ public final class ClientSetup {
     @SubscribeEvent
     public static void renderers(EntityRenderersEvent.RegisterRenderers e) {
         e.registerBlockEntityRenderer(ModBlockEntities.MONITOR.get(), MonitorRenderer::new);
+        e.registerBlockEntityRenderer(ModBlockEntities.COMPACT_COMPUTER.get(), CompactRenderer::new);
+        e.registerEntityRenderer(ModEntities.SEAT.get(), NoopRenderer::new);
     }
 
     private ClientSetup() {}

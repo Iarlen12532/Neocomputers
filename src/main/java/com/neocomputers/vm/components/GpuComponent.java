@@ -34,8 +34,8 @@ public final class GpuComponent implements Component {
     public Varargs invoke(String m, Varargs a) {
         switch (m) {
             case "getResolution": return LuaValue.varargsOf(LuaValue.valueOf(b.width()), LuaValue.valueOf(b.height()));
-            case "maxResolution": return LuaValue.varargsOf(LuaValue.valueOf(NCConfig.SCREEN_MAX_WIDTH.get()),
-                    LuaValue.valueOf(NCConfig.SCREEN_MAX_HEIGHT.get()));
+            case "maxResolution": return LuaValue.varargsOf(LuaValue.valueOf(b.maxWidth()),
+                    LuaValue.valueOf(b.maxHeight()));
             case "setResolution": return LuaValue.valueOf(b.resize(a.checkint(1), a.checkint(2)));
             case "set": b.set(a.checkint(1), a.checkint(2), color(a, 3)); return LuaValue.NONE;
             case "get": return LuaValue.valueOf(b.get(a.checkint(1), a.checkint(2)));

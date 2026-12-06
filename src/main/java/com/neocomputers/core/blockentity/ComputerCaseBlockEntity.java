@@ -1,7 +1,12 @@
 package com.neocomputers.core.blockentity;
 
-import com.neocomputers.core.NCConfig;
+import com.neocomputers.core.data.EepromContent;
+import com.neocomputers.core.inventory.CaseInventory;
+import com.neocomputers.core.item.ComponentItem;
 import com.neocomputers.core.registry.ModBlockEntities;
+import com.neocomputers.core.registry.ModBlocks;
+import com.neocomputers.core.registry.ModDataComponents;
+import com.neocomputers.devices.ComponentProvider;
 import com.neocomputers.network.FrameCodec;
 import com.neocomputers.network.FramePayload;
 import com.neocomputers.vm.EepromData;
@@ -9,8 +14,12 @@ import com.neocomputers.vm.LuaMachine;
 import com.neocomputers.vm.ScreenBuffer;
 import com.neocomputers.vm.components.EepromComponent;
 import com.neocomputers.vm.components.GpuComponent;
+import com.neocomputers.vm.components.ModemComponent;
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.HolderLookup;
@@ -18,58 +27,116 @@ import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.Containers;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
-/** Gabinete: hospeda a maquina Lua, a EEPROM e o framebuffer da tela (monitores vizinhos mostram). */
+/**
+ * Gabinete: hospeda a maquina Lua. Pecas (CPU, RAM, placa de video, EEPROM) ficam nos slots.
+ * O computador compacto herda desta classe e sobrescreve as partes fixas.
+ */
 public class ComputerCaseBlockEntity extends AddressedBlockEntity {
-    private final EepromData eeprom = new EepromData();
-    private final ScreenBuffer screen =
-            new ScreenBuffer(NCConfig.SCREEN_DEFAULT_WIDTH.get(), NCConfig.SCREEN_DEFAULT_HEIGHT.get());
+    protected record Spec(double budget, int memoryKb, int maxW, int maxH, boolean gpu) {}
+
+    protected final CaseInventory inv = new CaseInventory(this);
+    protected final EepromData eeprom = new EepromData();
+    protected final ScreenBuffer screen = new ScreenBuffer(160, 100);
     private LuaMachine machine;
     private boolean powered;
 
     public ComputerCaseBlockEntity(BlockPos pos, BlockState state) {
-        super(ModBlockEntities.COMPUTER_CASE.get(), pos, state);
+        this(ModBlockEntities.COMPUTER_CASE.get(), pos, state);
     }
 
-    public EepromData eeprom() { return eeprom; }
+    protected ComputerCaseBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state);
+    }
+
+    public CaseInventory inventory() { return inv; }
     public boolean isPowered() { return powered; }
 
+    // ----- partes (o compacto sobrescreve) -----
+    protected int missingMask() {
+        return (inv.cpuTier() == 0 ? 1 : 0) | (inv.memoryKb() == 0 ? 2 : 0) | (inv.hasEeprom() ? 0 : 4);
+    }
+
+    protected Spec spec() {
+        int[] g = ComponentItem.gpuMax(inv.gpuTier());
+        return new Spec(ComponentItem.cpuMultiplier(inv.cpuTier()), inv.memoryKb(), g[0], g[1], inv.gpuTier() > 0);
+    }
+
+    protected boolean usesEepromItem() { return true; }
+    protected boolean wantsFrames(ServerLevel level) { return hasMonitor(level); }
+
+    // ----- EEPROM (item) -----
+    private void loadEepromFromItem() {
+        if (!usesEepromItem()) return;
+        EepromContent c = inv.getStackInSlot(CaseInventory.EEPROM).get(ModDataComponents.EEPROM.get());
+        eeprom.code = c == null ? "" : c.code();
+        eeprom.label = c == null ? "EEPROM" : c.label();
+        eeprom.data = c == null ? "" : c.data();
+    }
+
+    private void saveEepromToItem() {
+        if (!usesEepromItem()) return;
+        ItemStack st = inv.getStackInSlot(CaseInventory.EEPROM);
+        if (st.isEmpty()) return;
+        st.set(ModDataComponents.EEPROM.get(), new EepromContent(eeprom.code, eeprom.label, eeprom.data));
+        setChanged();
+    }
+
+    /** Grava codigo na EEPROM (comando /nc eeprom). Retorna false se nao ha EEPROM. */
+    public boolean flashEeprom(String code) {
+        if (!usesEepromItem()) { eeprom.code = code; setChanged(); return true; }
+        ItemStack st = inv.getStackInSlot(CaseInventory.EEPROM);
+        if (st.isEmpty()) return false;
+        EepromContent old = st.get(ModDataComponents.EEPROM.get());
+        st.set(ModDataComponents.EEPROM.get(),
+                new EepromContent(code, old == null ? "EEPROM" : old.label(), old == null ? "" : old.data()));
+        setChanged();
+        return true;
+    }
+
+    // ----- maquina -----
     private LuaMachine machine() {
-        if (machine == null) {
-            String addr = getAddress().toString();
-            machine = new LuaMachine(addr);
-            machine.addComponent(new EepromComponent(addr, eeprom));
-            machine.addComponent(new GpuComponent(addr, screen));
-        }
+        if (machine == null) machine = new LuaMachine(getAddress().toString());
         return machine;
     }
 
-    /** Dados sincronizados com a interface (0 = ligado, 1 = estado da VM). */
+    /** Dados sincronizados com a interface: 0 = ligado, 1 = estado da VM, 2 = pecas faltando (bits). */
     public ContainerData menuData() {
         return new ContainerData() {
             @Override public int get(int i) {
-                if (i == 0) return powered ? 1 : 0;
-                return machine == null ? 0 : machine.state().ordinal();
+                return switch (i) {
+                    case 0 -> powered ? 1 : 0;
+                    case 1 -> machine == null ? 0 : machine.state().ordinal();
+                    default -> missingMask();
+                };
             }
             @Override public void set(int i, int v) { }
-            @Override public int getCount() { return 2; }
+            @Override public int getCount() { return 3; }
         };
     }
 
     public void togglePower(ServerPlayer player) {
-        LuaMachine m = machine();
-        if (powered) {
-            powered = false;
-            m.stop();
-        } else {
-            powered = true;
-            m.reset();
-            screen.clear(0);
-        }
+        if (powered) powerOff(); else powerOn();
+    }
+
+    public void powerOn() {
+        if (powered || missingMask() != 0) return;
+        powered = true;
+        machine().reset();
+        setChanged();
+    }
+
+    public void powerOff() {
+        if (!powered) return;
+        powered = false;
+        machine().stop();
         setChanged();
     }
 
@@ -78,6 +145,50 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         if (!powered || machine == null || !machine.isRunning()) return false;
         machine.pushSignal(args);
         return true;
+    }
+
+    private void startMachine(ServerLevel level) {
+        LuaMachine m = machine();
+        Spec sp = spec();
+        loadEepromFromItem();
+        String addr = getAddress().toString();
+        m.reset();
+        m.clearComponents();
+        m.addComponent(new EepromComponent(addr, eeprom));
+        screen.configure(sp.maxW(), sp.maxH());
+        if (sp.gpu()) m.addComponent(new GpuComponent(addr, screen));
+        String net = routerNetwork(level);
+        if (net != null) m.addComponent(new ModemComponent(m, addr, net));
+        for (Direction d : Direction.values()) {
+            if (level.getBlockEntity(getBlockPos().relative(d)) instanceof ComponentProvider cp) {
+                m.addComponent(cp.createComponent(addr));
+            }
+        }
+        m.budgetMultiplier = sp.budget();
+        m.totalMemoryKb = sp.memoryKb();
+        screen.clear(0);
+        m.start(eeprom.codeOrDefault(), level.getGameTime());
+    }
+
+    /** Identificador do grupo de roteadores encostados (flood fill), ou null. */
+    private String routerNetwork(ServerLevel level) {
+        Set<BlockPos> seen = new HashSet<>();
+        ArrayDeque<BlockPos> q = new ArrayDeque<>();
+        for (Direction d : Direction.values()) {
+            BlockPos p = getBlockPos().relative(d);
+            if (level.getBlockState(p).is(ModBlocks.ROUTER.get()) && seen.add(p)) q.add(p);
+        }
+        if (q.isEmpty()) return null;
+        long min = Long.MAX_VALUE;
+        while (!q.isEmpty() && seen.size() < 128) {
+            BlockPos p = q.poll();
+            min = Math.min(min, p.asLong());
+            for (Direction d : Direction.values()) {
+                BlockPos n = p.relative(d);
+                if (level.getBlockState(n).is(ModBlocks.ROUTER.get()) && seen.add(n)) q.add(n);
+            }
+        }
+        return level.dimension().location() + ":" + min;
     }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, ComputerCaseBlockEntity be) {
@@ -94,9 +205,10 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
     private void tickServer(ServerLevel level) {
         LuaMachine m = machine();
         long t = level.getGameTime();
+        if (powered && missingMask() != 0) { powered = false; m.stop(); setChanged(); }
         if (powered) {
             switch (m.state()) {
-                case NEW -> m.start(eeprom.codeOrDefault(), t);
+                case NEW -> startMachine(level);
                 case STOPPED -> {
                     if (m.consumeReboot()) m.reset();
                     else { powered = false; setChanged(); }
@@ -115,11 +227,10 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
             }
         }
 
-        // Frame: ~6 vezes por segundo quando mudou, e um refresh a cada 2 s.
         boolean due = (screen.isDirty() && t % 3 == 0) || t % 40 == 0;
-        if (due && hasMonitor(level)) sendFrame(level);
+        if (due && powered && wantsFrames(level)) sendFrame(level);
 
-        if (eeprom.dirty) { eeprom.dirty = false; setChanged(); }
+        if (eeprom.dirty) { eeprom.dirty = false; saveEepromToItem(); }
     }
 
     private void sendFrame(ServerLevel level) {
@@ -132,6 +243,13 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         screen.clearDirty();
         FramePayload payload = new FramePayload(getBlockPos(), s.w(), s.h(), FrameCodec.compress(s));
         for (ServerPlayer p : near) PacketDistributor.sendToPlayer(p, payload);
+    }
+
+    public void dropContents(Level level, BlockPos pos) {
+        for (int i = 0; i < inv.getSlots(); i++) {
+            ItemStack st = inv.getStackInSlot(i);
+            if (!st.isEmpty()) Containers.dropItemStack(level, pos.getX() + 0.5, pos.getY() + 0.5, pos.getZ() + 0.5, st.copy());
+        }
     }
 
     @Override
@@ -150,6 +268,7 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
     protected void saveAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.saveAdditional(tag, lookup);
         tag.putBoolean("powered", powered);
+        tag.put("inv", inv.serializeNBT(lookup));
         tag.putString("eepromCode", eeprom.code);
         tag.putString("eepromLabel", eeprom.label);
         tag.putString("eepromData", eeprom.data);
@@ -159,6 +278,7 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
     protected void loadAdditional(CompoundTag tag, HolderLookup.Provider lookup) {
         super.loadAdditional(tag, lookup);
         powered = tag.getBoolean("powered");
+        if (tag.contains("inv")) inv.deserializeNBT(lookup, tag.getCompound("inv"));
         eeprom.code = tag.getString("eepromCode");
         if (tag.contains("eepromLabel")) eeprom.label = tag.getString("eepromLabel");
         eeprom.data = tag.getString("eepromData");

@@ -21,5 +21,14 @@ public final class ClientHooks {
         if (mc.player != null) mc.player.displayClientMessage(Component.literal("Encoste o monitor em um gabinete."), true);
     }
 
+    /** Abre a tela de um computador que tem monitor proprio (compacto). */
+    public static void openScreenAt(BlockPos pos) {
+        Minecraft.getInstance().setScreen(new MonitorScreen(pos));
+    }
+
+    public static void openPage(net.minecraft.world.item.ItemStack stack) {
+        Minecraft.getInstance().setScreen(new PageScreen(stack));
+    }
+
     private ClientHooks() {}
 }

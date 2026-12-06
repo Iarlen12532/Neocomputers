@@ -1,7 +1,11 @@
 package com.neocomputers.core.registry;
 
 import com.neocomputers.NeoComputers;
+import com.neocomputers.core.item.ComponentItem;
+import com.neocomputers.core.item.ComponentItem.Kind;
+import com.neocomputers.core.item.PrintedPageItem;
 import net.minecraft.world.item.BlockItem;
+import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
 import net.neoforged.neoforge.registries.DeferredRegister;
 
@@ -11,6 +15,28 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> COMPUTER_CASE = ITEMS.registerSimpleBlockItem("computer_case", ModBlocks.COMPUTER_CASE);
     public static final DeferredItem<BlockItem> MONITOR = ITEMS.registerSimpleBlockItem("monitor", ModBlocks.MONITOR);
     public static final DeferredItem<BlockItem> KEYBOARD = ITEMS.registerSimpleBlockItem("keyboard", ModBlocks.KEYBOARD);
+    public static final DeferredItem<BlockItem> COMPACT_COMPUTER = ITEMS.registerSimpleBlockItem("compact_computer", ModBlocks.COMPACT_COMPUTER);
+    public static final DeferredItem<BlockItem> ROUTER = ITEMS.registerSimpleBlockItem("router", ModBlocks.ROUTER);
+    public static final DeferredItem<BlockItem> PRINTER = ITEMS.registerSimpleBlockItem("printer", ModBlocks.PRINTER);
+    public static final DeferredItem<BlockItem> CHAIR = ITEMS.registerSimpleBlockItem("chair", ModBlocks.CHAIR);
+
+    private static DeferredItem<ComponentItem> part(String id, Kind k, int tier, int stack) {
+        return ITEMS.registerItem(id, p -> new ComponentItem(p.stacksTo(stack), k, tier));
+    }
+
+    public static final DeferredItem<ComponentItem> CPU_1 = part("cpu_1", Kind.CPU, 1, 16);
+    public static final DeferredItem<ComponentItem> CPU_2 = part("cpu_2", Kind.CPU, 2, 16);
+    public static final DeferredItem<ComponentItem> CPU_3 = part("cpu_3", Kind.CPU, 3, 16);
+    public static final DeferredItem<ComponentItem> MEMORY_1 = part("memory_1", Kind.MEMORY, 1, 16);
+    public static final DeferredItem<ComponentItem> MEMORY_2 = part("memory_2", Kind.MEMORY, 2, 16);
+    public static final DeferredItem<ComponentItem> MEMORY_3 = part("memory_3", Kind.MEMORY, 3, 16);
+    public static final DeferredItem<ComponentItem> GPU_1 = part("gpu_1", Kind.GPU, 1, 16);
+    public static final DeferredItem<ComponentItem> GPU_2 = part("gpu_2", Kind.GPU, 2, 16);
+    public static final DeferredItem<ComponentItem> GPU_3 = part("gpu_3", Kind.GPU, 3, 16);
+    public static final DeferredItem<ComponentItem> EEPROM = part("eeprom", Kind.EEPROM, 0, 1);
+
+    public static final DeferredItem<PrintedPageItem> PRINTED_PAGE =
+            ITEMS.registerItem("printed_page", p -> new PrintedPageItem(p.stacksTo(1)));
 
     private ModItems() {}
 }

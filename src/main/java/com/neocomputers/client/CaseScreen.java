@@ -1,16 +1,25 @@
 package com.neocomputers.client;
 
+import com.neocomputers.NeoComputers;
+import com.neocomputers.core.inventory.CaseInventory;
 import com.neocomputers.core.menu.CaseMenu;
 import net.minecraft.client.gui.GuiGraphics;
-import net.minecraft.client.gui.components.Button;
+import net.minecraft.client.gui.components.Tooltip;
 import net.minecraft.client.gui.screens.inventory.AbstractContainerScreen;
 import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.player.Inventory;
-import net.minecraft.world.inventory.Slot;
 
-/** Interface do gabinete: botao ligar/desligar + atalho para a tela/teclado. */
+/** Interface do gabinete, no estilo do OpenComputers (fundo, slot e botao sao texturas CC0 do OC). */
 public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
-    private Button powerBtn;
+    private static final ResourceLocation BG = tex("background");
+    private static final ResourceLocation SLOT = tex("slot");
+    private static final String[] HINT = {"GPU", "GPU", "GPU", "CPU", "RAM", "RAM", "ROM"};
+    private PowerButton power;
+
+    private static ResourceLocation tex(String n) {
+        return ResourceLocation.fromNamespaceAndPath(NeoComputers.MOD_ID, "textures/gui/" + n + ".png");
+    }
 
     public CaseScreen(CaseMenu menu, Inventory inv, Component title) {
         super(menu, inv, title);
@@ -21,50 +30,55 @@ public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
     @Override
     protected void init() {
         super.init();
-        powerBtn = addRenderableWidget(Button.builder(Component.literal("Ligar"), b -> press(0))
-                .bounds(leftPos + 8, topPos + 22, 76, 20).build());
-        addRenderableWidget(Button.builder(Component.literal("Tela / Teclado"),
-                        b -> minecraft.setScreen(new MonitorScreen(menu.pos())))
-                .bounds(leftPos + 92, topPos + 22, 76, 20).build());
-    }
-
-    private void press(int id) {
-        if (minecraft != null && minecraft.gameMode != null)
-            minecraft.gameMode.handleInventoryButtonClick(menu.containerId, id);
+        power = addRenderableWidget(new PowerButton(leftPos + 152, topPos + 52, menu::isOn, () -> {
+            if (minecraft != null && minecraft.gameMode != null)
+                minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
+        }));
     }
 
     @Override
     protected void containerTick() {
         super.containerTick();
-        if (powerBtn != null) powerBtn.setMessage(Component.literal(menu.isOn() ? "Desligar" : "Ligar"));
+        if (power != null) power.setTooltip(Tooltip.create(Component.literal(menu.isOn() ? "Desligar" : "Ligar")));
     }
 
-    private String status() {
-        if (!menu.isOn()) return menu.state() == 3 ? "Erro (veja o chat)" : "Desligado";
-        return switch (menu.state()) {
-            case 1 -> "Ligado";
-            case 3 -> "Erro (veja o chat)";
-            default -> "Iniciando...";
-        };
+    private String missingText() {
+        int m = menu.missing();
+        StringBuilder sb = new StringBuilder();
+        if ((m & 1) != 0) sb.append("CPU ");
+        if ((m & 2) != 0) sb.append("RAM ");
+        if ((m & 4) != 0) sb.append("EEPROM");
+        return sb.toString().trim().replace(" ", ", ");
     }
 
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
-        int x = leftPos, y = topPos;
-        g.fill(x, y, x + imageWidth, y + imageHeight, 0xFF2B2F36);
-        g.fill(x + 2, y + 2, x + imageWidth - 2, y + imageHeight - 2, 0xFFB9BCC2);
-        g.fill(x + 2, y + 2, x + imageWidth - 2, y + 16, 0xFF3E4450);
-        for (Slot s : menu.slots) {
-            g.fill(x + s.x - 1, y + s.y - 1, x + s.x + 17, y + s.y + 17, 0xFF6B6F78);
-            g.fill(x + s.x, y + s.y, x + s.x + 16, y + s.y + 16, 0xFF8B8E96);
+        g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight);
+        for (int i = 0; i < CaseInventory.SIZE; i++) {
+            int x = leftPos + CaseMenu.PART_SLOTS[i][0] - 1, y = topPos + CaseMenu.PART_SLOTS[i][1] - 1;
+            g.blit(SLOT, x, y, 0f, 0f, 18, 18, 18, 18);
+            if (menu.slots.get(i).getItem().isEmpty()) {
+                g.pose().pushPose();
+                g.pose().translate(x + 3, y + 6, 0);
+                g.pose().scale(0.6f, 0.6f, 1f);
+                g.drawString(font, HINT[i], 0, 0, 0x55606A, false);
+                g.pose().popPose();
+            }
         }
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
-        g.drawString(font, title, 8, 5, 0xFFFFFF, false);
-        g.drawString(font, "Estado: " + status(), 8, 50, 0x30343B, false);
-        g.drawString(font, playerInventoryTitle, 8, 72, 0x30343B, false);
+        g.drawString(font, title, 8, 5, 0x404040, false);
+        boolean missing = !menu.isOn() && menu.missing() != 0;
+        String line1;
+        int color = 0x404040;
+        if (missing) { line1 = "Falta:"; color = 0xA02020; }
+        else if (!menu.isOn()) line1 = menu.state() == 3 ? "Erro (veja o chat)" : "Desligado";
+        else line1 = switch (menu.state()) { case 1 -> "Ligado"; case 3 -> "Erro (veja o chat)"; default -> "Iniciando..."; };
+        g.drawString(font, line1, 104, 20, color, false);
+        if (missing) g.drawString(font, missingText(), 104, 32, 0xA02020, false);
+        g.drawString(font, playerInventoryTitle, 8, 72, 0x404040, false);
     }
 
     @Override

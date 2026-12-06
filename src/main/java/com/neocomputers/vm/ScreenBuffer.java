@@ -11,6 +11,7 @@ public final class ScreenBuffer {
     private int w, h;
     private int[] px;
     private boolean dirty = true;
+    private int limW = 640, limH = 400;
 
     public ScreenBuffer(int w, int h) { alloc(w, h); }
 
@@ -21,8 +22,17 @@ public final class ScreenBuffer {
     public synchronized boolean isDirty() { return dirty; }
     public synchronized void clearDirty() { dirty = false; }
 
+    public synchronized int maxWidth() { return Math.min(limW, NCConfig.SCREEN_MAX_WIDTH.get()); }
+    public synchronized int maxHeight() { return Math.min(limH, NCConfig.SCREEN_MAX_HEIGHT.get()); }
+
+    /** Define o limite da placa de video e volta para a resolucao padrao (limitada). */
+    public synchronized void configure(int maxW, int maxH) {
+        limW = maxW; limH = maxH;
+        alloc(Math.min(NCConfig.SCREEN_DEFAULT_WIDTH.get(), maxWidth()), Math.min(NCConfig.SCREEN_DEFAULT_HEIGHT.get(), maxHeight()));
+    }
+
     public synchronized boolean resize(int nw, int nh) {
-        if (nw < 16 || nh < 16 || nw > NCConfig.SCREEN_MAX_WIDTH.get() || nh > NCConfig.SCREEN_MAX_HEIGHT.get()) return false;
+        if (nw < 16 || nh < 16 || nw > maxWidth() || nh > maxHeight()) return false;
         if ((long) nw * nh * 3 > 900_000L) return false;
         alloc(nw, nh);
         return true;

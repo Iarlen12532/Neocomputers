@@ -43,12 +43,20 @@ local function out(s)
 end
 print = out
 
+local function show(ok, ...)
+  if not ok then out("erro: " .. tostring((...))) return end
+  local n = select("#", ...)
+  if n == 0 then return end
+  local t = {}
+  for i = 1, n do t[i] = tostring((select(i, ...))) end
+  out(table.concat(t, "  "))
+end
+
 local function run(code)
   local f, err = load("return " .. code, "=lua")
   if not f then f, err = load(code, "=lua") end
   if not f then out("erro: " .. tostring(err)) return end
-  local ok, res = pcall(f)
-  if ok then out(res ~= nil and tostring(res) or "ok") else out("erro: " .. tostring(res)) end
+  show(pcall(f))
 end
 
 out("NeoComputers  -  Lua em " .. cols .. "x" .. rows)

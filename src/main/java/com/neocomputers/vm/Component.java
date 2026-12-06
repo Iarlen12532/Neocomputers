@@ -9,4 +9,7 @@ public interface Component {
     String address();
     Set<String> methods();
     Varargs invoke(String method, Varargs args);
+
+    default void onStart() { }
+    default void onStop() { }
 }

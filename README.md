@@ -1,25 +1,30 @@
 # NeoComputers (NeoForge 1.21.1, Java 21)
 
-Fase 3: monitor com pixels 24-bit, API gráfica em Lua, teclado e interface do gabinete.
+Fase 4: pecas no gabinete (CPU, RAM, GPU, EEPROM), computador compacto, roteador, impressora e cadeira.
 
-## Como usar
-1. Coloque o **gabinete** e um **monitor encostado nele** (qualquer lado).
-2. Clique direito no gabinete: abre a interface com o botão **Ligar/Desligar** e **Tela / Teclado**.
-3. Clique direito no monitor (ou "Tela / Teclado") abre a tela cheia: digite Lua e Enter. ESC fecha.
-   O monitor no mundo mostra a imagem em tempo real.
-4. Comandos antigos continuam: `/nc lua ...`, `/nc send ...`, `/nc eeprom <código>`, `/nc reset`.
+## Montar um computador
+Gabinete + **CPU + RAM + EEPROM** (obrigatorios) + **placa de video** (para ter `component.gpu`) + monitor e teclado encostados.
+Clique direito no gabinete: botao redondo de ligar (como no OC). Clique no monitor para digitar.
+- CPU: tier 1/2/3 = x1/x2/x4 instrucoes por tick. GPU: 160x100 / 320x200 / 640x400. RAM: 256 KB / 512 KB / 1 MB (informativo).
+- Sem GPU nao ha imagem; sem EEPROM/CPU/RAM o gabinete nao liga (a interface mostra o que falta).
 
-## API Lua da GPU (coordenadas 1-based, cores 0xRRGGBB)
+## Dispositivos
+- **Computador compacto**: ja vem com tudo (CPU T2, 512 KB, GPU T2) e tela propria. Clique = liga e abre a tela; agachado + clique = desliga.
+- **Roteador**: computadores encostados nele (ou em roteadores ligados a ele) ganham `component.modem`.
+  Reinicie o computador depois de ligar/mover roteadores.
+- **Impressora**: clique com papel recarrega, clique vazio pega as paginas. Encostada no gabinete vira `component.printer`.
+- **Cadeira**: clique direito para sentar.
+
+## Lua
+    print(1+1)                                   -- REPL do terminal
     local gpu = component.gpu
-    gpu.getResolution() / gpu.setResolution(w,h) / gpu.maxResolution()
-    gpu.set(x,y,cor)  gpu.get(x,y)  gpu.fill(x,y,w,h,cor)  gpu.clear(cor)
-    gpu.rect(x,y,w,h,cor)  gpu.line(x1,y1,x2,y2,cor)
-    gpu.text(x,y,"texto",fg[,bg])             -- fonte 6x8
-    gpu.blit(x,y,w,h,dadosRGB[,transparente]) -- imagem/sprite: string com 3 bytes por pixel
-    gpu.copy(x,y,w,h,dx,dy)
-Sinais: `key_down(endereco, char, codigo, jogador)` e `touch(endereco, x, y, botao, jogador)`.
+    gpu.fill(10,10,50,30,0xFF0000)
+    local m = component.modem; m.open(1); m.broadcast(1,"oi")   -- sinal: modem_message(local, remoto, porta, dist, ...)
+    local p = component.printer; p.print("Ola"); p.image(w,h,rgb); p.finish()
+    computer.totalMemory()
 
-## Limitações conhecidas
-- LuaJ = Lua 5.2 (não 5.3); limite de RAM por máquina ainda não aplicado.
-- Frame completo (zlib) a cada ~0,15 s quando muda; sem dirty-rects ainda.
-- Interface do gabinete ainda sem slots de CPU/RAM (vêm com os componentes/energia).
+## Comandos
+`/nc lua ...`, `/nc send ...`, `/nc eeprom <codigo>`, `/nc reset` (olhando para o gabinete).
+
+## Limitacoes
+LuaJ = Lua 5.2. Limite de RAM nao aplicado. Servidor dedicado nao testado.

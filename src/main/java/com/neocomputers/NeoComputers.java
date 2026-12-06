@@ -4,6 +4,8 @@ import com.neocomputers.core.NCConfig;
 import com.neocomputers.core.registry.ModBlockEntities;
 import com.neocomputers.core.registry.ModBlocks;
 import com.neocomputers.core.registry.ModCreativeTabs;
+import com.neocomputers.core.registry.ModDataComponents;
+import com.neocomputers.core.registry.ModEntities;
 import com.neocomputers.core.registry.ModItems;
 import com.neocomputers.core.registry.ModMenus;
 import net.neoforged.bus.api.IEventBus;
@@ -29,9 +31,11 @@ public class NeoComputers {
         ModBlockEntities.BLOCK_ENTITIES.register(modBus);
         ModCreativeTabs.TABS.register(modBus);
         ModMenus.MENUS.register(modBus);
+        ModDataComponents.TYPES.register(modBus);
+        ModEntities.ENTITIES.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, NCConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> NCCommands.register(e));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> MachineManager.shutdown());
-        LOGGER.info("NeoComputers carregado (fase 3).");
+        LOGGER.info("NeoComputers carregado (fase 4).");
     }
 }

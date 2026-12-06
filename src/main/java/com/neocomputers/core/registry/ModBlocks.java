@@ -1,9 +1,13 @@
 package com.neocomputers.core.registry;
 
 import com.neocomputers.NeoComputers;
+import com.neocomputers.core.block.ChairBlock;
+import com.neocomputers.core.block.CompactComputerBlock;
 import com.neocomputers.core.block.ComputerCaseBlock;
 import com.neocomputers.core.block.KeyboardBlock;
 import com.neocomputers.core.block.MonitorBlock;
+import com.neocomputers.core.block.PrinterBlock;
+import com.neocomputers.core.block.RouterBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -23,6 +27,17 @@ public final class ModBlocks {
     public static final DeferredBlock<KeyboardBlock> KEYBOARD =
             BLOCKS.register("keyboard", () -> new KeyboardBlock(
                     BlockBehaviour.Properties.of().strength(0.5f).sound(SoundType.METAL).noOcclusion()));
+
+    // Fase 4
+    public static final DeferredBlock<CompactComputerBlock> COMPACT_COMPUTER =
+            BLOCKS.register("compact_computer", () -> new CompactComputerBlock(machine().noOcclusion()));
+    public static final DeferredBlock<RouterBlock> ROUTER =
+            BLOCKS.register("router", () -> new RouterBlock(machine()));
+    public static final DeferredBlock<PrinterBlock> PRINTER =
+            BLOCKS.register("printer", () -> new PrinterBlock(machine()));
+    public static final DeferredBlock<ChairBlock> CHAIR =
+            BLOCKS.register("chair", () -> new ChairBlock(
+                    BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion()));
 
     private ModBlocks() {}
 }

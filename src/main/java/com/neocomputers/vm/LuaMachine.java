@@ -49,6 +49,8 @@ public final class LuaMachine {
 
     /** Data centers (Fase 5) multiplicam o orcamento de instrucoes. */
     public volatile double budgetMultiplier = 1.0;
+    /** Soma da RAM instalada (informativo; ainda nao limita o Lua). */
+    public volatile int totalMemoryKb = 256;
 
     private Globals globals;
     private LuaValue co, resumeFn, statusFn;
@@ -61,6 +63,7 @@ public final class LuaMachine {
     public boolean isRunning() { return state == State.RUNNING; }
 
     public void addComponent(Component c) { components.put(c.address(), c); }
+    public synchronized void clearComponents() { components.clear(); }
 
     public void pushSignal(Object... args) {
         if (state == State.RUNNING && signals.size() < 256) signals.add(args);
@@ -82,6 +85,7 @@ public final class LuaMachine {
             startTick = tick; nowTick = tick; wakeTick = 0;
             pending = Pending.NONE;
             state = State.RUNNING;
+            for (Component c : components.values()) c.onStart();
         } catch (Throwable t) {
             crash("falha ao iniciar: " + (t instanceof LuaError ? t.getMessage() : t.toString()));
         }
@@ -92,6 +96,7 @@ public final class LuaMachine {
 
     private void stopInternal(State to) {
         state = to;
+        for (Component c : components.values()) c.onStop();
         co = null; resumeFn = null; statusFn = null; globals = null;
     }
 
@@ -220,6 +225,7 @@ public final class LuaMachine {
     private void installComputer(Globals g) {
         LuaTable computer = new LuaTable();
         computer.set("address", fn(a -> LuaValue.valueOf(address)));
+        computer.set("totalMemory", fn(a -> LuaValue.valueOf(totalMemoryKb * 1024)));
         computer.set("uptime", fn(a -> LuaValue.valueOf((nowTick - startTick) / 20.0)));
         computer.set("pushSignal", fn(a -> {
             int n = Math.min(a.narg(), 8);
