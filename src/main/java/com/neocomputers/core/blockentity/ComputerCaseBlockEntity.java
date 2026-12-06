@@ -40,7 +40,7 @@ import net.neoforged.neoforge.network.PacketDistributor;
  * O computador compacto herda desta classe e sobrescreve as partes fixas.
  */
 public class ComputerCaseBlockEntity extends AddressedBlockEntity {
-    protected record Spec(double budget, int memoryKb, int maxW, int maxH, boolean gpu) {}
+    public record Spec(double budget, int memoryKb, int maxW, int maxH, boolean gpu) {}
 
     protected final CaseInventory inv = new CaseInventory(this);
     protected final EepromData eeprom = new EepromData();
