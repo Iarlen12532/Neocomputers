@@ -26,7 +26,7 @@ public final class NCNetwork {
         if (!(sp.level().getBlockEntity(p.pos()) instanceof ComputerCaseBlockEntity be)) return;
         String addr = be.getAddress().toString();
         String name = sp.getGameProfile().getName();
-        switch (p.type()) {
+        switch (p.kind()) {
             case 0 -> be.pushSignal("key_down", addr, p.a(), p.b(), name);
             case 1 -> be.pushSignal("touch", addr, p.a(), p.b(), p.c(), name);
             default -> { }
