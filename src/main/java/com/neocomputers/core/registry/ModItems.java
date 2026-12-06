@@ -20,6 +20,10 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PRINTER = ITEMS.registerSimpleBlockItem("printer", ModBlocks.PRINTER);
     public static final DeferredItem<BlockItem> CHAIR = ITEMS.registerSimpleBlockItem("chair", ModBlocks.CHAIR);
 
+    public static final DeferredItem<BlockItem> DATA_CENTER = ITEMS.registerSimpleBlockItem("data_center", ModBlocks.DATA_CENTER);
+    public static final DeferredItem<BlockItem> COOLER = ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);
+    public static final DeferredItem<BlockItem> DATA_CABLE = ITEMS.registerSimpleBlockItem("data_cable", ModBlocks.DATA_CABLE);
+
     private static DeferredItem<ComponentItem> part(String id, Kind k, int tier, int stack) {
         return ITEMS.registerItem(id, p -> new ComponentItem(p.stacksTo(stack), k, tier));
     }

@@ -14,7 +14,8 @@ import net.minecraft.world.entity.player.Inventory;
 public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
     private static final ResourceLocation BG = tex("background");
     private static final ResourceLocation SLOT = tex("slot");
-    private static final String[] HINT = {"GPU", "GPU", "GPU", "CPU", "RAM", "RAM", "ROM"};
+    private static final ResourceLocation[] ICONS = {tex("icon_gpu"), tex("icon_gpu"), tex("icon_gpu"),
+            tex("icon_cpu"), tex("icon_memory"), tex("icon_memory"), tex("icon_eeprom")};
     private PowerButton power;
 
     private static ResourceLocation tex(String n) {
@@ -58,11 +59,7 @@ public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
             int x = leftPos + CaseMenu.PART_SLOTS[i][0] - 1, y = topPos + CaseMenu.PART_SLOTS[i][1] - 1;
             g.blit(SLOT, x, y, 0f, 0f, 18, 18, 18, 18);
             if (menu.slots.get(i).getItem().isEmpty()) {
-                g.pose().pushPose();
-                g.pose().translate(x + 3, y + 6, 0);
-                g.pose().scale(0.6f, 0.6f, 1f);
-                g.drawString(font, HINT[i], 0, 0, 0x55606A, false);
-                g.pose().popPose();
+                g.blit(ICONS[i], x + 1, y + 1, 0f, 0f, 16, 16, 16, 16); // silhueta do que vai no slot
             }
         }
     }
@@ -77,7 +74,10 @@ public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
         else if (!menu.isOn()) line1 = menu.state() == 3 ? "Erro (veja o chat)" : "Desligado";
         else line1 = switch (menu.state()) { case 1 -> "Ligado"; case 3 -> "Erro (veja o chat)"; default -> "Iniciando..."; };
         g.drawString(font, line1, 104, 20, color, false);
-        if (missing) g.drawString(font, missingText(), 104, 32, 0xA02020, false);
+        if (missing) {
+            int y = 32;
+            for (String part : missingText().split(", ")) { g.drawString(font, part, 104, y, 0xA02020, false); y += 10; }
+        }
         g.drawString(font, playerInventoryTitle, 8, 72, 0x404040, false);
     }
 

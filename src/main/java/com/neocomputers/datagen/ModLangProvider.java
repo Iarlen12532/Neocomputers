@@ -26,6 +26,9 @@ public class ModLangProvider extends LanguageProvider {
         add(ModBlocks.ROUTER.get(), t("Router", "Roteador"));
         add(ModBlocks.PRINTER.get(), t("Printer", "Impressora"));
         add(ModBlocks.CHAIR.get(), t("Office Chair", "Cadeira de Escritorio"));
+        add(ModBlocks.DATA_CENTER.get(), "Data Center");
+        add(ModBlocks.COOLER.get(), t("Cooling Unit", "Unidade de Refrigeracao"));
+        add(ModBlocks.DATA_CABLE.get(), t("Data Cable", "Cabo de Dados"));
         add(ModItems.CPU_1.get(), t("Processor (Tier 1)", "Processador (Tier 1)"));
         add(ModItems.CPU_2.get(), t("Processor (Tier 2)", "Processador (Tier 2)"));
         add(ModItems.CPU_3.get(), t("Processor (Tier 3)", "Processador (Tier 3)"));

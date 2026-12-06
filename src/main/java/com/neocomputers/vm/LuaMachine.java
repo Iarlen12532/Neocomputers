@@ -51,6 +51,8 @@ public final class LuaMachine {
     public volatile double budgetMultiplier = 1.0;
     /** Soma da RAM instalada (informativo; ainda nao limita o Lua). */
     public volatile int totalMemoryKb = 256;
+    /** Threads da rede de data centers (informativo, vem do GridScanner). */
+    public volatile int threads = 1;
 
     private Globals globals;
     private LuaValue co, resumeFn, statusFn;
@@ -226,6 +228,8 @@ public final class LuaMachine {
         LuaTable computer = new LuaTable();
         computer.set("address", fn(a -> LuaValue.valueOf(address)));
         computer.set("totalMemory", fn(a -> LuaValue.valueOf(totalMemoryKb * 1024)));
+        computer.set("threads", fn(a -> LuaValue.valueOf(threads)));
+        computer.set("speed", fn(a -> LuaValue.valueOf(budgetMultiplier)));
         computer.set("uptime", fn(a -> LuaValue.valueOf((nowTick - startTick) / 20.0)));
         computer.set("pushSignal", fn(a -> {
             int n = Math.min(a.narg(), 8);

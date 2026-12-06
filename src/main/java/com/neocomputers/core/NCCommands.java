@@ -25,6 +25,7 @@ public final class NCCommands {
                         .executes(c -> signal(c, "chat", StringArgumentType.getString(c, "texto")))))
                 .then(Commands.literal("eeprom").then(Commands.argument("codigo", StringArgumentType.greedyString())
                         .executes(c -> flash(c, StringArgumentType.getString(c, "codigo")))))
+                .then(Commands.literal("grid").executes(NCCommands::grid))
                 .then(Commands.literal("reset").executes(c -> flash(c, ""))));
     }
 
@@ -44,6 +45,13 @@ public final class NCCommands {
             c.getSource().sendFailure(Component.literal("O computador esta desligado (clique direito para ligar)."));
             return 0;
         }
+        return 1;
+    }
+
+    private static int grid(CommandContext<CommandSourceStack> c) throws CommandSyntaxException {
+        ComputerCaseBlockEntity be = target(c);
+        String info = be.gridInfo(c.getSource().getLevel());
+        c.getSource().sendSuccess(() -> Component.literal(info), false);
         return 1;
     }
 

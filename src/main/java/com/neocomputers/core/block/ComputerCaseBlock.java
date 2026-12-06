@@ -25,7 +25,7 @@ import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
 
-public class ComputerCaseBlock extends BaseEntityBlock {
+public class ComputerCaseBlock extends BaseEntityBlock implements com.neocomputers.datacenter.GridBlock {
     public static final MapCodec<ComputerCaseBlock> CODEC = simpleCodec(ComputerCaseBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
 

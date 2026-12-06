@@ -3,6 +3,7 @@ package com.neocomputers.core.registry;
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.blockentity.ComputerCaseBlockEntity;
 import com.neocomputers.core.blockentity.MonitorBlockEntity;
+import com.neocomputers.datacenter.DataCenterBlockEntity;
 import com.neocomputers.devices.CompactComputerBlockEntity;
 import com.neocomputers.devices.PrinterBlockEntity;
 import java.util.function.Supplier;
@@ -29,6 +30,10 @@ public final class ModBlockEntities {
     public static final Supplier<BlockEntityType<PrinterBlockEntity>> PRINTER =
             BLOCK_ENTITIES.register("printer", () ->
                     BlockEntityType.Builder.of(PrinterBlockEntity::new, ModBlocks.PRINTER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<DataCenterBlockEntity>> DATA_CENTER =
+            BLOCK_ENTITIES.register("data_center", () ->
+                    BlockEntityType.Builder.of(DataCenterBlockEntity::new, ModBlocks.DATA_CENTER.get()).build(null));
 
     private ModBlockEntities() {}
 }

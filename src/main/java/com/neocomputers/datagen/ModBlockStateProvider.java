@@ -7,7 +7,9 @@ import net.minecraft.data.PackOutput;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.neoforge.client.model.generators.BlockModelBuilder;
 import net.neoforged.neoforge.client.model.generators.BlockStateProvider;
+import net.minecraft.world.level.block.PipeBlock;
 import net.neoforged.neoforge.client.model.generators.ModelFile;
+import net.neoforged.neoforge.client.model.generators.MultiPartBlockStateBuilder;
 import net.neoforged.neoforge.common.data.ExistingFileHelper;
 
 public class ModBlockStateProvider extends BlockStateProvider {
@@ -79,6 +81,31 @@ public class ModBlockStateProvider extends BlockStateProvider {
 
         horizontalBlock(ModBlocks.PRINTER.get(),
                 models().orientable("printer", t("printer_side"), t("printer_side"), t("printer_top")));
+
+        // ---- Fase 5 ----
+        horizontalBlock(ModBlocks.DATA_CENTER.get(),
+                models().orientable("data_center", t("data_center_side"), t("data_center_front"), t("data_center_top")));
+
+        simpleBlock(ModBlocks.COOLER.get(),
+                models().cubeBottomTop("cooler", t("cooler_side"), t("cooler_top"), t("cooler_top")));
+
+        BlockModelBuilder cableCore = models().getBuilder("data_cable_core")
+                .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
+                .texture("particle", t("data_cable")).texture("all", t("data_cable"));
+        cableCore.element().from(5, 5, 5).to(11, 11, 11).allFaces((d, f) -> f.texture("#all")).end();
+        BlockModelBuilder cableArm = models().getBuilder("data_cable_arm")
+                .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
+                .texture("particle", t("data_cable")).texture("all", t("data_cable"));
+        cableArm.element().from(5, 5, 0).to(11, 11, 5).allFaces((d, f) -> f.texture("#all")).end(); // braco para o norte
+
+        MultiPartBlockStateBuilder cable = getMultipartBuilder(ModBlocks.DATA_CABLE.get());
+        cable.part().modelFile(cableCore).addModel().end();
+        cable.part().modelFile(cableArm).addModel().condition(PipeBlock.NORTH, true).end();
+        cable.part().modelFile(cableArm).rotationY(90).addModel().condition(PipeBlock.EAST, true).end();
+        cable.part().modelFile(cableArm).rotationY(180).addModel().condition(PipeBlock.SOUTH, true).end();
+        cable.part().modelFile(cableArm).rotationY(270).addModel().condition(PipeBlock.WEST, true).end();
+        cable.part().modelFile(cableArm).rotationX(270).addModel().condition(PipeBlock.UP, true).end();
+        cable.part().modelFile(cableArm).rotationX(90).addModel().condition(PipeBlock.DOWN, true).end();
 
         BlockModelBuilder chair = models().getBuilder("chair")
                 .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))

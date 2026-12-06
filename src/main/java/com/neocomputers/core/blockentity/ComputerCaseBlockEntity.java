@@ -1,16 +1,19 @@
 package com.neocomputers.core.blockentity;
 
+import com.neocomputers.core.NCConfig;
 import com.neocomputers.core.data.EepromContent;
 import com.neocomputers.core.inventory.CaseInventory;
 import com.neocomputers.core.item.ComponentItem;
 import com.neocomputers.core.registry.ModBlockEntities;
 import com.neocomputers.core.registry.ModBlocks;
 import com.neocomputers.core.registry.ModDataComponents;
+import com.neocomputers.datacenter.GridScanner;
 import com.neocomputers.devices.ComponentProvider;
 import com.neocomputers.network.FrameCodec;
 import com.neocomputers.network.FramePayload;
 import com.neocomputers.vm.EepromData;
 import com.neocomputers.vm.LuaMachine;
+import com.neocomputers.vm.MachineManager;
 import com.neocomputers.vm.ScreenBuffer;
 import com.neocomputers.vm.components.EepromComponent;
 import com.neocomputers.vm.components.GpuComponent;
@@ -19,6 +22,7 @@ import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Locale;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -164,10 +168,34 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
                 m.addComponent(cp.createComponent(addr));
             }
         }
-        m.budgetMultiplier = sp.budget();
-        m.totalMemoryKb = sp.memoryKb();
+        applyGrid(level, m, sp);
         screen.clear(0);
         m.start(eeprom.codeOrDefault(), level.getGameTime());
+    }
+
+    private List<BlockPos> neighborPositions() {
+        List<BlockPos> list = new ArrayList<>(6);
+        for (Direction d : Direction.values()) list.add(getBlockPos().relative(d));
+        return list;
+    }
+
+    /** Soma o bonus do supercomputador (data centers ligados) as pecas do gabinete. */
+    private void applyGrid(ServerLevel level, LuaMachine m, Spec sp) {
+        GridScanner.Result g = GridScanner.scan(level, neighborPositions());
+        m.budgetMultiplier = sp.budget() + g.budgetBonus();
+        m.totalMemoryKb = sp.memoryKb() + g.ramBonusKb();
+        m.threads = g.threads();
+        if (g.threads() > 1) MachineManager.ensureThreads(NCConfig.VM_THREADS.get() + g.threads() - 1);
+    }
+
+    /** Texto do comando /nc grid. */
+    public String gridInfo(ServerLevel level) {
+        GridScanner.Result g = GridScanner.scan(level, neighborPositions());
+        if (g.dataCenters() == 0) return "Nenhum data center conectado (encoste em um data center, refrigerador ou cabo).";
+        return String.format(Locale.ROOT,
+                "Data centers: %d (ativos %d, refrigerados %d) | refrigeradores: %d | computadores ligados: %d | instrucoes x%.2f | RAM +%d KB | threads %d",
+                g.dataCenters(), g.activeCenters(), g.cooledCenters(), g.coolers(), g.computers(),
+                spec().budget() + g.budgetBonus(), g.ramBonusKb(), g.threads());
     }
 
     /** Identificador do grupo de roteadores encostados (flood fill), ou null. */
@@ -217,6 +245,7 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
                 default -> { }
             }
         }
+        if (powered && t % 100 == 0 && m.isRunning()) applyGrid(level, m, spec());
         m.tick(t);
 
         String line;

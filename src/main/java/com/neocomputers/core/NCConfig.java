@@ -15,6 +15,18 @@ public final class NCConfig {
     public static final ModConfigSpec.IntValue SCREEN_DEFAULT_HEIGHT;
     public static final ModConfigSpec.IntValue SCREEN_MAX_WIDTH;
     public static final ModConfigSpec.IntValue SCREEN_MAX_HEIGHT;
+    public static final ModConfigSpec.BooleanValue DC_REQUIRE_ENERGY;
+    public static final ModConfigSpec.IntValue DC_ENERGY_PER_TICK;
+    public static final ModConfigSpec.BooleanValue DC_REQUIRE_COOLING;
+    public static final ModConfigSpec.IntValue DC_COOLER_CAPACITY;
+    public static final ModConfigSpec.DoubleValue DC_UNCOOLED_FACTOR;
+    public static final ModConfigSpec.DoubleValue DC_BUDGET_PER_NODE;
+    public static final ModConfigSpec.IntValue DC_RAM_PER_NODE_KB;
+    public static final ModConfigSpec.IntValue DC_RAM_CAP_KB;
+    public static final ModConfigSpec.DoubleValue DC_THREADS_PER_NODE;
+    public static final ModConfigSpec.DoubleValue DC_SYNERGY;
+    public static final ModConfigSpec.BooleanValue DC_SHARE;
+    public static final ModConfigSpec.IntValue DC_MAX_BLOCKS;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -39,6 +51,26 @@ public final class NCConfig {
         SCREEN_MAX_WIDTH = b.comment("Resolucao maxima que o Lua pode pedir (largura*altura*3 deve caber em ~900 KB).")
                 .defineInRange("maxWidth", 640, 16, 1024);
         SCREEN_MAX_HEIGHT = b.defineInRange("maxHeight", 400, 16, 1024);
+        b.pop();
+        b.push("datacenter");
+        DC_REQUIRE_ENERGY = b.comment("Data centers consomem FE e so funcionam com energia.").define("requireEnergy", false);
+        DC_ENERGY_PER_TICK = b.comment("Consumo de cada data center (FE/tick), se requireEnergy.")
+                .defineInRange("energyPerTick", 20, 0, 1_000_000);
+        DC_REQUIRE_COOLING = b.comment("Sem refrigeracao, o data center rende so uncooledFactor.").define("requireCooling", true);
+        DC_COOLER_CAPACITY = b.comment("Quantos data centers cada refrigerador mantem frios.")
+                .defineInRange("coolerCapacity", 2, 1, 64);
+        DC_UNCOOLED_FACTOR = b.defineInRange("uncooledFactor", 0.5, 0.0, 1.0);
+        DC_BUDGET_PER_NODE = b.comment("Instrucoes por tick somadas (multiplicador) por data center.")
+                .defineInRange("budgetPerNode", 1.0, 0.0, 1000.0);
+        DC_RAM_PER_NODE_KB = b.comment("RAM extra (KB) por data center.").defineInRange("ramPerNodeKb", 256, 0, 1_048_576);
+        DC_RAM_CAP_KB = b.comment("Teto de RAM extra vinda do supercomputador (KB).")
+                .defineInRange("ramCapKb", 65_536, 0, 1_048_576);
+        DC_THREADS_PER_NODE = b.comment("Threads extras do pool de VMs por data center.")
+                .defineInRange("threadsPerNode", 0.5, 0.0, 16.0);
+        DC_SYNERGY = b.comment("Ganho extra cumulativo por data center alem do primeiro (0.05 = 5%).")
+                .defineInRange("synergy", 0.05, 0.0, 1.0);
+        DC_SHARE = b.comment("Divide o bonus entre os computadores ligados a mesma rede.").define("shareAmongComputers", true);
+        DC_MAX_BLOCKS = b.comment("Tamanho maximo da rede varrida (blocos).").defineInRange("maxBlocks", 512, 8, 8192);
         b.pop();
         SPEC = b.build();
     }

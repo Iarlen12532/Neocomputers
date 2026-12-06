@@ -8,6 +8,9 @@ import com.neocomputers.core.block.KeyboardBlock;
 import com.neocomputers.core.block.MonitorBlock;
 import com.neocomputers.core.block.PrinterBlock;
 import com.neocomputers.core.block.RouterBlock;
+import com.neocomputers.datacenter.CoolerBlock;
+import com.neocomputers.datacenter.DataCableBlock;
+import com.neocomputers.datacenter.DataCenterBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -38,6 +41,15 @@ public final class ModBlocks {
     public static final DeferredBlock<ChairBlock> CHAIR =
             BLOCKS.register("chair", () -> new ChairBlock(
                     BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion()));
+
+    // Fase 5
+    public static final DeferredBlock<DataCenterBlock> DATA_CENTER =
+            BLOCKS.register("data_center", () -> new DataCenterBlock(machine()));
+    public static final DeferredBlock<CoolerBlock> COOLER =
+            BLOCKS.register("cooler", () -> new CoolerBlock(machine()));
+    public static final DeferredBlock<DataCableBlock> DATA_CABLE =
+            BLOCKS.register("data_cable", () -> new DataCableBlock(
+                    BlockBehaviour.Properties.of().strength(0.5f).sound(SoundType.METAL).noOcclusion()));
 
     private ModBlocks() {}
 }

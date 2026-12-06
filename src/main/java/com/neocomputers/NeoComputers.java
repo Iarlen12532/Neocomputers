@@ -36,6 +36,6 @@ public class NeoComputers {
         container.registerConfig(ModConfig.Type.COMMON, NCConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> NCCommands.register(e));
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> MachineManager.shutdown());
-        LOGGER.info("NeoComputers carregado (fase 4).");
+        LOGGER.info("NeoComputers carregado (fase 5).");
     }
 }

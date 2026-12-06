@@ -29,7 +29,7 @@ import net.minecraft.world.phys.shapes.CollisionContext;
 import net.minecraft.world.phys.shapes.VoxelShape;
 
 /** Computador compacto (estilo notebook): clique abre a tela, agachado + clique liga/desliga. */
-public class CompactComputerBlock extends BaseEntityBlock {
+public class CompactComputerBlock extends BaseEntityBlock implements com.neocomputers.datacenter.GridBlock {
     public static final MapCodec<CompactComputerBlock> CODEC = simpleCodec(CompactComputerBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
     private static final double[][] BOXES = {{1, 0, 2, 15, 3, 14}, {1, 3, 12, 15, 13, 13.5}};

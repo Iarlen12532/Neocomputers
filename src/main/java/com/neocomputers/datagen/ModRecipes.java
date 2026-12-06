@@ -36,6 +36,12 @@ public class ModRecipes extends RecipeProvider {
         shaped(o, ModBlocks.PRINTER.get(), 1, new String[]{"III", "IPI", "IRI"}, 'I', iron, 'P', Items.PAPER, 'R', red);
         shaped(o, ModBlocks.CHAIR.get(), 1, new String[]{"W  ", "WWW", " I "}, 'W', Items.BLUE_WOOL, 'I', iron);
 
+        shaped(o, ModBlocks.DATA_CENTER.get(), 1, new String[]{"ICI", "RMR", "III"},
+                'I', iron, 'C', ModItems.CPU_2.get(), 'M', ModItems.MEMORY_2.get(), 'R', red);
+        shaped(o, ModBlocks.COOLER.get(), 1, new String[]{"IBI", "BPB", "IRI"},
+                'I', iron, 'B', Items.IRON_BARS, 'P', Items.PACKED_ICE, 'R', red);
+        shaped(o, ModBlocks.DATA_CABLE.get(), 6, new String[]{"III", "RRR", "III"}, 'I', iron, 'R', red);
+
         shaped(o, ModItems.EEPROM.get(), 1, new String[]{" N ", "NRN", " N "}, 'N', nug, 'R', red);
         shaped(o, ModItems.CPU_1.get(), 1, new String[]{"NRN", "RIR", "NRN"}, 'N', nug, 'R', red, 'I', iron);
         shaped(o, ModItems.CPU_2.get(), 1, new String[]{"GGG", "GCG", "GGG"}, 'G', gold, 'C', ModItems.CPU_1.get());
