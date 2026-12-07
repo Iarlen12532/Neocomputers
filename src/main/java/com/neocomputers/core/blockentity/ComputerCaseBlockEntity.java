@@ -162,7 +162,7 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         screen.configure(sp.maxW(), sp.maxH());
         if (sp.gpu()) m.addComponent(new GpuComponent(addr, screen));
         String net = routerNetwork(level);
-        if (net != null) m.addComponent(new ModemComponent(m, addr, net));
+        if (net != null) m.addComponent(new ModemComponent(m, addr, net, com.neocomputers.phone.PhoneManager.NET)); // roteador tambem liga a rede dos celulares
         for (Direction d : Direction.values()) {
             if (level.getBlockEntity(getBlockPos().relative(d)) instanceof ComponentProvider cp) {
                 m.addComponent(cp.createComponent(addr));

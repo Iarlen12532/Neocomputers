@@ -1,0 +1,30 @@
+{
+  "rack_hum": {
+    "sounds": [
+      {
+        "name": "neocomputers:rack_hum",
+        "volume": 0.5,
+        "attenuation_distance": 14
+      }
+    ]
+  },
+  "hdd_seek": {
+    "sounds": [
+      {
+        "name": "neocomputers:hdd_seek_1",
+        "volume": 0.4,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "neocomputers:hdd_seek_2",
+        "volume": 0.4,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "neocomputers:hdd_seek_3",
+        "volume": 0.4,
+        "attenuation_distance": 10
+      }
+    ]
+  }
+}

@@ -8,6 +8,7 @@ import com.neocomputers.core.registry.ModDataComponents;
 import com.neocomputers.core.registry.ModEntities;
 import com.neocomputers.core.registry.ModItems;
 import com.neocomputers.core.registry.ModMenus;
+import com.neocomputers.core.registry.ModSounds;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
@@ -33,9 +34,12 @@ public class NeoComputers {
         ModMenus.MENUS.register(modBus);
         ModDataComponents.TYPES.register(modBus);
         ModEntities.ENTITIES.register(modBus);
+        ModSounds.SOUNDS.register(modBus);
         container.registerConfig(ModConfig.Type.COMMON, NCConfig.SPEC);
         NeoForge.EVENT_BUS.addListener((RegisterCommandsEvent e) -> NCCommands.register(e));
-        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> MachineManager.shutdown());
-        LOGGER.info("NeoComputers carregado (fase 5).");
+        NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> { com.neocomputers.phone.PhoneManager.stopAll(); MachineManager.shutdown(); });
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> com.neocomputers.phone.PhoneManager.tick(e.getServer()));
+        NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> com.neocomputers.phone.PhoneManager.remove(e.getEntity().getUUID()));
+        LOGGER.info("NeoComputers carregado (fase 6).");
     }
 }

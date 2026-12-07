@@ -2,6 +2,8 @@ package com.neocomputers.datacenter;
 
 import com.neocomputers.core.NCConfig;
 import com.neocomputers.core.registry.ModBlockEntities;
+import com.neocomputers.core.registry.ModSounds;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.HolderLookup;
 import net.minecraft.nbt.CompoundTag;
@@ -27,9 +29,19 @@ public class DataCenterBlockEntity extends BlockEntity {
     }
 
     public boolean isActive() { return active; }
+
+    /** Som ambiente do rack: zumbido dos coolers (3,2 s) e cliques de disco ao acaso. */
+    private void ambient(Level level, BlockPos pos) {
+        if (!active) return;
+        long t = level.getGameTime() + (pos.asLong() & 31);
+        if (t % 64 == 0) level.playSound(null, pos, ModSounds.RACK_HUM.get(), SoundSource.BLOCKS, 0.5f, 1.0f);
+        if (t % 20 == 0 && level.random.nextInt(6) == 0)
+            level.playSound(null, pos, ModSounds.HDD_SEEK.get(), SoundSource.BLOCKS, 0.4f, 0.9f + level.random.nextFloat() * 0.2f);
+    }
     public IEnergyStorage energyStorage() { return battery; }
 
     public static void serverTick(Level level, BlockPos pos, BlockState state, DataCenterBlockEntity be) {
+        be.ambient(level, pos);
         if (!NCConfig.DC_REQUIRE_ENERGY.get()) { be.active = true; return; }
         int cost = NCConfig.DC_ENERGY_PER_TICK.get();
         boolean ok = be.battery.consume(cost) >= cost;

@@ -22,6 +22,10 @@ public final class NCNetwork {
 
     private static void onInput(InputPayload p, IPayloadContext ctx) {
         if (!(ctx.player() instanceof ServerPlayer sp)) return;
+        if (p.pos().equals(com.neocomputers.phone.PhoneManager.POS)) {
+            com.neocomputers.phone.PhoneManager.input(sp, p); // celular
+            return;
+        }
         if (sp.distanceToSqr(Vec3.atCenterOf(p.pos())) > 144) return; // longe demais
         if (!(sp.level().getBlockEntity(p.pos()) instanceof ComputerCaseBlockEntity be)) return;
         String addr = be.getAddress().toString();

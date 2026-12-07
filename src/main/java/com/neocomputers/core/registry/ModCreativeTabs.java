@@ -24,6 +24,7 @@ public final class ModCreativeTabs {
                         out.accept(ModItems.ROUTER.get());
                         out.accept(ModItems.PRINTER.get());
                         out.accept(ModItems.CHAIR.get());
+                        out.accept(ModItems.PHONE.get());
                         out.accept(ModItems.DATA_CENTER.get());
                         out.accept(ModItems.COOLER.get());
                         out.accept(ModItems.DATA_CABLE.get());

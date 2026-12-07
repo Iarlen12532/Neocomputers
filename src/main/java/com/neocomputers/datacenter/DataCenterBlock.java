@@ -21,23 +21,27 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.StateDefinition;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
+import net.minecraft.world.level.block.state.properties.BooleanProperty;
 import net.minecraft.world.level.block.state.properties.DirectionProperty;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.phys.BlockHitResult;
 
 /** Data center: encostado em outros data centers, refrigeradores e cabos, forma um supercomputador. */
 public class DataCenterBlock extends BaseEntityBlock implements GridConductor {
     public static final MapCodec<DataCenterBlock> CODEC = simpleCodec(DataCenterBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
+    public static final BooleanProperty OPEN = BlockStateProperties.OPEN;
 
     public DataCenterBlock(Properties props) {
         super(props);
-        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
+        registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH).setValue(OPEN, false));
     }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
     @Override
-    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING); }
+    protected void createBlockStateDefinition(StateDefinition.Builder<Block, BlockState> b) { b.add(FACING, OPEN); }
 
     @Override
     public BlockState getStateForPlacement(BlockPlaceContext ctx) {
@@ -51,6 +55,13 @@ public class DataCenterBlock extends BaseEntityBlock implements GridConductor {
 
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (!player.isShiftKeyDown()) {
+            boolean open = !state.getValue(OPEN);
+            level.setBlock(pos, state.setValue(OPEN, open), 3);
+            level.playSound(null, pos, open ? SoundEvents.IRON_DOOR_OPEN : SoundEvents.IRON_DOOR_CLOSE,
+                    SoundSource.BLOCKS, 0.6f, 1.2f);
+            return InteractionResult.sidedSuccess(level.isClientSide);
+        }
         if (level instanceof ServerLevel sl) {
             GridScanner.Result g = GridScanner.scan(sl, List.of(pos));
             boolean on = sl.getBlockEntity(pos) instanceof DataCenterBlockEntity be && be.isActive();

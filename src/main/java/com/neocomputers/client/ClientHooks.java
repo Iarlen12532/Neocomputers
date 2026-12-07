@@ -26,6 +26,10 @@ public final class ClientHooks {
         Minecraft.getInstance().setScreen(new MonitorScreen(pos));
     }
 
+    public static void openPhone() {
+        Minecraft.getInstance().setScreen(new PhoneScreen());
+    }
+
     public static void openPage(net.minecraft.world.item.ItemStack stack) {
         Minecraft.getInstance().setScreen(new PageScreen(stack));
     }

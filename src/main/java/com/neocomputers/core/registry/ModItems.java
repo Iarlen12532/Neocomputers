@@ -4,6 +4,7 @@ import com.neocomputers.NeoComputers;
 import com.neocomputers.core.item.ComponentItem;
 import com.neocomputers.core.item.ComponentItem.Kind;
 import com.neocomputers.core.item.PrintedPageItem;
+import com.neocomputers.phone.PhoneItem;
 import net.minecraft.world.item.BlockItem;
 import net.minecraft.world.item.Item;
 import net.neoforged.neoforge.registries.DeferredItem;
@@ -41,6 +42,9 @@ public final class ModItems {
 
     public static final DeferredItem<PrintedPageItem> PRINTED_PAGE =
             ITEMS.registerItem("printed_page", p -> new PrintedPageItem(p.stacksTo(1)));
+
+    public static final DeferredItem<PhoneItem> PHONE =
+            ITEMS.registerItem("phone", p -> new PhoneItem(p.stacksTo(1)));
 
     private ModItems() {}
 }

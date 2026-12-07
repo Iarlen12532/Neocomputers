@@ -12,12 +12,11 @@ public class ModItemModelProvider extends ItemModelProvider {
 
     @Override
     protected void registerModels() {
-        for (String n : new String[] {"computer_case", "monitor", "keyboard", "compact_computer", "router", "printer", "chair", "data_center", "cooler"}) {
+        for (String n : new String[] {"computer_case", "monitor", "keyboard", "compact_computer", "router", "printer", "chair", "cooler"}) {
             withExistingParent(n, modLoc("block/" + n));
         }
-        withExistingParent("data_cable", mcLoc("item/generated")).texture("layer0", modLoc("block/data_cable"));
         for (String n : new String[] {"cpu_1", "cpu_2", "cpu_3", "memory_1", "memory_2", "memory_3",
-                "gpu_1", "gpu_2", "gpu_3", "eeprom", "printed_page"}) {
+                "gpu_1", "gpu_2", "gpu_3", "eeprom", "printed_page", "phone"}) {
             withExistingParent(n, mcLoc("item/generated")).texture("layer0", modLoc("item/" + n));
         }
     }
