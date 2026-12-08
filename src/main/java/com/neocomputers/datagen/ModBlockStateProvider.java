@@ -51,50 +51,7 @@ public class ModBlockStateProvider extends BlockStateProvider {
                 .end();
         horizontalBlock(ModBlocks.KEYBOARD.get(), kb);
 
-        // ---- Fase 4 ----
-        BlockModelBuilder cc = models().getBuilder("compact_computer")
-                .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
-                .texture("particle", t("computer_case_side"))
-                .texture("side", t("computer_case_side"))
-                .texture("top", t("computer_case_top"))
-                .texture("screen", t("monitor_front"))
-                .texture("back", t("monitor_back"));
-        cc.element().from(1, 0, 2).to(15, 3, 14)
-                .face(Direction.UP).texture("#top").end()
-                .face(Direction.DOWN).texture("#top").end()
-                .face(Direction.NORTH).texture("#side").end()
-                .face(Direction.SOUTH).texture("#side").end()
-                .face(Direction.EAST).texture("#side").end()
-                .face(Direction.WEST).texture("#side").end()
-                .end();
-        cc.element().from(1, 3, 12).to(15, 13, 13.5f)
-                .face(Direction.NORTH).uvs(0, 0, 16, 16).texture("#screen").end()
-                .face(Direction.SOUTH).texture("#back").end()
-                .face(Direction.UP).texture("#back").end()
-                .face(Direction.EAST).texture("#back").end()
-                .face(Direction.WEST).texture("#back").end()
-                .end();
-        horizontalBlock(ModBlocks.COMPACT_COMPUTER.get(), cc);
-
-        simpleBlock(ModBlocks.ROUTER.get(),
-                models().cubeBottomTop("router", t("router_side"), t("router_top"), t("router_top")));
-
-        horizontalBlock(ModBlocks.PRINTER.get(),
-                models().orientable("printer", t("printer_side"), t("printer_side"), t("printer_top")));
-
-        // ---- Fase 5 ----
-        simpleBlock(ModBlocks.COOLER.get(),
-                models().cubeBottomTop("cooler", t("cooler_side"), t("cooler_top"), t("cooler_top")));
-
-        BlockModelBuilder chair = models().getBuilder("chair")
-                .parent(new ModelFile.UncheckedModelFile(mcLoc("block/block")))
-                .texture("particle", t("chair_fabric"))
-                .texture("fabric", t("chair_fabric"))
-                .texture("metal", t("chair_metal"));
-        chair.element().from(3, 0, 3).to(13, 1, 13).allFaces((d, f) -> f.texture("#metal")).end();
-        chair.element().from(7, 1, 7).to(9, 6, 9).allFaces((d, f) -> f.texture("#metal")).end();
-        chair.element().from(2, 6, 2).to(14, 8, 14).allFaces((d, f) -> f.texture("#fabric")).end();
-        chair.element().from(2, 8, 12).to(14, 16, 14).allFaces((d, f) -> f.texture("#fabric")).end();
-        horizontalBlock(ModBlocks.CHAIR.get(), chair);
+        // Notebook, impressora, roteador, cadeira, antena, servidor, refrigerador e cabo: modelos e blockstates JSON estaticos
+        // em src/main/resources (gerados por tools/gen_models.py), nao pelo datagen.
     }
 }

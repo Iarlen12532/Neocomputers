@@ -1,7 +1,7 @@
 {
   "textures": {
-    "all": "neocomputers:block/fiber_optic_cable",
-    "particle": "neocomputers:block/fiber_optic_cable"
+    "all": "neocomputers:block/data_cable",
+    "particle": "neocomputers:block/data_cable"
   },
   "elements": [
     {

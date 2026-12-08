@@ -2,6 +2,7 @@ package com.neocomputers.core.registry;
 
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.data.EepromContent;
+import com.neocomputers.core.data.PhoneData;
 import com.neocomputers.core.data.PageContent;
 import java.util.function.Supplier;
 import net.minecraft.core.component.DataComponentType;
@@ -19,6 +20,10 @@ public final class ModDataComponents {
     public static final Supplier<DataComponentType<PageContent>> PAGE = TYPES.register("page", () ->
             DataComponentType.<PageContent>builder()
                     .persistent(PageContent.CODEC).networkSynchronized(PageContent.STREAM_CODEC).build());
+
+    public static final Supplier<DataComponentType<PhoneData>> PHONE = TYPES.register("phone", () ->
+            DataComponentType.<PhoneData>builder()
+                    .persistent(PhoneData.CODEC).networkSynchronized(PhoneData.STREAM_CODEC).build());
 
     private ModDataComponents() {}
 }

@@ -2,6 +2,7 @@ package com.neocomputers.core.registry;
 
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.item.ComponentItem;
+import com.neocomputers.core.item.ServerBoardItem;
 import com.neocomputers.core.item.ComponentItem.Kind;
 import com.neocomputers.core.item.PrintedPageItem;
 import com.neocomputers.phone.PhoneItem;
@@ -21,7 +22,8 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> PRINTER = ITEMS.registerSimpleBlockItem("printer", ModBlocks.PRINTER);
     public static final DeferredItem<BlockItem> CHAIR = ITEMS.registerSimpleBlockItem("chair", ModBlocks.CHAIR);
 
-    public static final DeferredItem<BlockItem> DATA_CENTER = ITEMS.registerSimpleBlockItem("data_center", ModBlocks.DATA_CENTER);
+    public static final DeferredItem<BlockItem> SERVER = ITEMS.registerSimpleBlockItem("server", ModBlocks.SERVER);
+    public static final DeferredItem<BlockItem> CELL_ANTENNA = ITEMS.registerSimpleBlockItem("cell_antenna", ModBlocks.CELL_ANTENNA);
     public static final DeferredItem<BlockItem> COOLER = ITEMS.registerSimpleBlockItem("cooler", ModBlocks.COOLER);
     public static final DeferredItem<BlockItem> DATA_CABLE = ITEMS.registerSimpleBlockItem("data_cable", ModBlocks.DATA_CABLE);
 
@@ -39,6 +41,14 @@ public final class ModItems {
     public static final DeferredItem<ComponentItem> GPU_2 = part("gpu_2", Kind.GPU, 2, 16);
     public static final DeferredItem<ComponentItem> GPU_3 = part("gpu_3", Kind.GPU, 3, 16);
     public static final DeferredItem<ComponentItem> EEPROM = part("eeprom", Kind.EEPROM, 0, 1);
+
+    public static final DeferredItem<ServerBoardItem> SERVER_BOARD_COMPUTE =
+            ITEMS.registerItem("server_board_compute", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.COMPUTE));
+    public static final DeferredItem<ServerBoardItem> SERVER_BOARD_GRAPHICS =
+            ITEMS.registerItem("server_board_graphics", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.GRAPHICS));
+    public static final DeferredItem<ServerBoardItem> SERVER_BOARD_LINK =
+            ITEMS.registerItem("server_board_link", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.LINK));
+    public static final DeferredItem<Item> SIM_CARD = ITEMS.registerSimpleItem("sim_card");
 
     public static final DeferredItem<PrintedPageItem> PRINTED_PAGE =
             ITEMS.registerItem("printed_page", p -> new PrintedPageItem(p.stacksTo(1)));

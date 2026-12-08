@@ -40,6 +40,6 @@ public class NeoComputers {
         NeoForge.EVENT_BUS.addListener((ServerStoppingEvent e) -> { com.neocomputers.phone.PhoneManager.stopAll(); MachineManager.shutdown(); });
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.tick.ServerTickEvent.Post e) -> com.neocomputers.phone.PhoneManager.tick(e.getServer()));
         NeoForge.EVENT_BUS.addListener((net.neoforged.neoforge.event.entity.player.PlayerEvent.PlayerLoggedOutEvent e) -> com.neocomputers.phone.PhoneManager.remove(e.getEntity().getUUID()));
-        LOGGER.info("NeoComputers carregado (fase 6).");
+        LOGGER.info("NeoComputers carregado (fase 6b).");
     }
 }

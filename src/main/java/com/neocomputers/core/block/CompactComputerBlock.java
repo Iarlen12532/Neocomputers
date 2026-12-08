@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CompactComputerBlock extends BaseEntityBlock implements com.neocomputers.datacenter.GridBlock {
     public static final MapCodec<CompactComputerBlock> CODEC = simpleCodec(CompactComputerBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final double[][] BOXES = {{1, 0, 2, 15, 3, 14}, {1, 3, 12, 15, 13, 13.5}};
+    private static final double[][] BOXES = {{1, 0, 1.5, 15, 1.9, 11.7}, {1, 1.4, 10.6, 15, 12, 15.4}};
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
     static {
         for (Direction d : Direction.Plane.HORIZONTAL) SHAPES.put(d, ShapeUtil.build(d, BOXES));

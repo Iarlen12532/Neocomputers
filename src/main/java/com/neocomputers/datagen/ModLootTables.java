@@ -32,7 +32,8 @@ public final class ModLootTables {
             dropSelf(ModBlocks.ROUTER.get());
             dropSelf(ModBlocks.PRINTER.get());
             dropSelf(ModBlocks.CHAIR.get());
-            dropSelf(ModBlocks.DATA_CENTER.get());
+            dropSelf(ModBlocks.SERVER.get());
+            dropSelf(ModBlocks.CELL_ANTENNA.get());
             dropSelf(ModBlocks.COOLER.get());
             dropSelf(ModBlocks.DATA_CABLE.get());
         }

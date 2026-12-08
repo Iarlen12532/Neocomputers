@@ -7,11 +7,15 @@
 ## Fase 5
 - Icones de slot da interface do gabinete (cpu, memory, card, eeprom) e texturas de rack, switch, distribuidor de energia e cabo: OpenComputers (CC0), recoloridas.
 
-## Fase 5b - Data center (Create: Datacenter, MIT)
-Modelos (rack, portas, cabo de fibra), texturas `server_cabinet_*` e `fiber_optic_cable` e sons `rack_hum`/`hdd_seek_*` vem do mod
-"Create: Datacenter" (licenca MIT, ver docs/LICENCA-create_datacenter-MIT.txt). A porta do rack foi movida para dentro do bloco
-e vira um estado `open` (abre/fecha com clique direito).
-Nao foram copiados: Device Mod (sem licenca) e Create Data Centres Neo (licenca custom) - esses seguem reescritos do zero.
+## Fase 6b - Servidor, rede e visual novo
+- **Create: Datacenter 0.1.0** (licenca MIT; autor aparece como "YourName"; texto em docs/LICENCA-create_datacenter-MIT.txt). Portados para o
+  namespace `neocomputers`: texturas do rack e da porta (`server_cabinet_*`), textura dos servidores (`server_unit.png`), 11 sons, modelo do rack
+  (`server.json`, com 1,5 px de recuo na frente para a porta animada) e modelos/multipart do cabo de fibra. O codigo Java (porta giratoria,
+  servidores deslizando, LEDs) foi escrito do zero; so a ideia e o layout da textura dos servidores seguem o original.
+- Cabo de dados: textura animada (pulsos de luz) gerada por `tools/gen_assets.py` a partir da paleta do cabo original.
+- **Originais deste projeto**: notebook gamer, impressora multifuncional de 2 blocos, cadeira gamer, roteador Wi-Fi, antena de celular, refrigerador
+  (e ventoinha), placas de servidor, chip SIM, icones do NeoOS e todas as texturas correspondentes (`tools/gen_textures.py`, `tools/gen_models.py`,
+  `tools/gen_phone_icons.py`). O Device Mod (sem licenca) so serviu de referencia de proporcoes; nada dele foi copiado.
 
 ## Fase 6 - Celular
 NeoOS (src/main/resources/phone/neoos.lua) e codigo original deste projeto. O MineOS ainda NAO foi portado (precisa de

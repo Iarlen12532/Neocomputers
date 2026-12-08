@@ -6,7 +6,7 @@ import com.neocomputers.network.InputPayload;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
-import java.util.Locale;
+import java.util.List;
 import java.util.Map;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentLinkedQueue;
@@ -22,8 +22,8 @@ public final class PhoneManager {
     public static final BlockPos POS = new BlockPos(0, -2000, 0);
     public static final String NET = "neocomputers:phones";
 
-    private static final Map<java.util.UUID, PhoneSession> SESSIONS = new ConcurrentHashMap<>();
-    private static final Map<String, PhoneSession> BY_NAME = new ConcurrentHashMap<>();
+    private static final Map<String, PhoneSession> SESSIONS = new ConcurrentHashMap<>();
+    private static final Map<java.util.UUID, String> ACTIVE = new ConcurrentHashMap<>();
     private static final ConcurrentLinkedQueue<Runnable> TASKS = new ConcurrentLinkedQueue<>();
     private static volatile MinecraftServer server;
     private static String os;
@@ -40,21 +40,39 @@ public final class PhoneManager {
         return os;
     }
 
-    /** Abre (ou reaproveita) a sessao do jogador e liga a tela. */
-    public static void open(ServerPlayer p) {
+    /** Abre (ou reaproveita) a sessao do celular de ID dado e liga a tela. */
+    public static void open(ServerPlayer p, String id, boolean sim) {
         server = p.server;
-        PhoneSession s = SESSIONS.computeIfAbsent(p.getUUID(), id -> {
-            PhoneSession ns = new PhoneSession(id, p.getGameProfile().getName(), PhoneStore.get(p.server));
-            BY_NAME.put(ns.playerName.toLowerCase(Locale.ROOT), ns);
-            return ns;
-        });
+        PhoneStore store = PhoneStore.get(p.server);
+        store.ensure(id);
+        PhoneSession s = SESSIONS.computeIfAbsent(id, k -> new PhoneSession(k, store));
+        s.playerId = p.getUUID();
+        s.playerName = p.getGameProfile().getName();
+        s.sim = sim;
+        ACTIVE.put(p.getUUID(), id);
+        updateSignals(p, s, true);
+        s.unlocked = !store.hasPin(id);
         s.screenOpen = true;
+        s.machine.pushSignal("phone_wake");
         s.touchScreen();
+    }
+
+    /** Atualiza o chip SIM de uma sessao ja ligada (jogador acabou de inserir o chip). */
+    public static void setSim(String id, boolean sim) {
+        PhoneSession s = SESSIONS.get(id);
+        if (s != null) { s.sim = sim; s.machine.pushSignal("phone_signal"); }
+    }
+
+    /** Reinicia o celular (apos trocar de sistema). */
+    public static void reboot(String id) {
+        PhoneSession s = SESSIONS.get(id);
+        if (s != null) s.rebootRequested = true;
     }
 
     /** Entrada vinda do cliente: kind 0 = tecla, 1 = toque, 2 = tela fechada. */
     public static void input(ServerPlayer p, InputPayload in) {
-        PhoneSession s = SESSIONS.get(p.getUUID());
+        String id = ACTIVE.get(p.getUUID());
+        PhoneSession s = id == null ? null : SESSIONS.get(id);
         if (s == null) return;
         String addr = s.machine.address();
         switch (in.kind()) {
@@ -65,24 +83,42 @@ public final class PhoneManager {
         }
     }
 
-    /** Envia uma mensagem; chamado da thread da VM. Retorna false se o texto/destino for invalido. */
-    public static boolean deliver(String from, String to, String text) {
-        to = to.trim();
-        if (to.isEmpty() || to.length() > 16 || text.isBlank()) return false;
-        final String target = to;
-        PhoneSession ts = BY_NAME.get(target.toLowerCase(Locale.ROOT));
-        PhoneStore store = ts != null ? ts.store : globalStore();
+    /** Envia uma mensagem de um celular para o ID de outro; chamado da thread da VM. */
+    public static boolean deliver(String fromId, String toId, String text) {
+        if (!PhoneStore.validId(toId) || text.isBlank()) return false;
+        PhoneStore store = globalStore();
         if (store == null) return false;
-        long now = server == null ? 0L : server.overworld().getGameTime();
-        store.addMessage(target, from, text, now);
-        if (ts != null) ts.machine.pushSignal("phone_message", from, text);
-        TASKS.add(() -> {
-            MinecraftServer srv = server;
-            if (srv == null) return;
-            ServerPlayer tp = srv.getPlayerList().getPlayerByName(target);
-            if (tp != null) tp.displayClientMessage(Component.literal("[Celular] Mensagem de " + from), true);
-        });
+        long now = server == null ? 0L : server.overworld().getDayTime();
+        if (!store.queueMessage(toId, fromId, text, now)) return false;
+        PhoneSession ts = SESSIONS.get(toId);
+        if (ts != null) TASKS.add(() -> flush(ts));
         return true;
+    }
+
+    /** Entrega mensagens pendentes se o destinatario tem internet. Thread principal. */
+    private static void flush(PhoneSession s) {
+        if (!s.internet() || !s.store.hasPending(s.id)) return;
+        List<String[]> list = s.store.deliverPending(s.id);
+        MinecraftServer srv = server;
+        ServerPlayer owner = srv == null || s.playerId == null ? null : srv.getPlayerList().getPlayer(s.playerId);
+        for (String[] m : list) {
+            s.machine.pushSignal("phone_message", m[0], m[1]);
+            if (owner != null) owner.displayClientMessage(Component.literal("[Celular] Mensagem de " + m[0]), true);
+        }
+    }
+
+    private static void updateSignals(ServerPlayer p, PhoneSession s, boolean force) {
+        var lv = p.serverLevel();
+        var at = p.position();
+        int cell = SignalRegistry.cell(lv, at), wifi = SignalRegistry.wifi(lv, at);
+        boolean changed = cell != s.cell || wifi != s.wifi;
+        s.cell = cell;
+        s.wifi = wifi;
+        s.px = at.x; s.py = at.y; s.pz = at.z;
+        s.yaw = p.getYRot();
+        s.dimension = lv.dimension().location().toString();
+        s.weather = lv.isThundering() ? 2 : lv.isRaining() ? 1 : 0;
+        if (changed && !force) s.machine.pushSignal("phone_signal");
     }
 
     private static PhoneStore globalStore() {
@@ -96,16 +132,15 @@ public final class PhoneManager {
         while ((r = TASKS.poll()) != null) r.run();
         if (SESSIONS.isEmpty()) return;
         long t = srv.overworld().getGameTime();
-        String[] names = t % 20 == 0 ? srv.getPlayerList().getPlayerNamesArray() : null;
         long day = srv.overworld().getDayTime();
         for (PhoneSession s : SESSIONS.values()) {
-            ServerPlayer p = srv.getPlayerList().getPlayer(s.playerId);
+            ServerPlayer p = s.playerId == null ? null : srv.getPlayerList().getPlayer(s.playerId);
             if (p == null) { remove(s.playerId); continue; }
-            if (names != null) s.online = names;
             s.dayTime = day;
-            if (s.tick(t)) {
-                sendFrame(p, s);
-            }
+            if (t % 20 == 0) { updateSignals(p, s, false); flush(s); }
+            String note = s.notice;
+            if (note != null) { s.notice = null; p.displayClientMessage(Component.literal("[Celular] " + note), false); }
+            if (s.tick(t)) sendFrame(p, s);
         }
     }
 
@@ -116,17 +151,18 @@ public final class PhoneManager {
     }
 
     public static void remove(java.util.UUID id) {
-        PhoneSession s = SESSIONS.remove(id);
-        if (s != null) {
-            BY_NAME.remove(s.playerName.toLowerCase(Locale.ROOT), s);
-            s.stop();
-        }
+        if (id == null) return;
+        ACTIVE.remove(id);
+        SESSIONS.values().removeIf(s -> {
+            if (id.equals(s.playerId)) { s.stop(); return true; }
+            return false;
+        });
     }
 
     public static void stopAll() {
         for (PhoneSession s : SESSIONS.values()) s.stop();
         SESSIONS.clear();
-        BY_NAME.clear();
+        ACTIVE.clear();
         TASKS.clear();
         server = null;
     }

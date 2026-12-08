@@ -1,4 +1,16 @@
-# NeoComputers (NeoForge 1.21.1, Java 21)
+# NeoComputers
+
+## Fase 6b (servidor, celular, rede)
+- **Servidor**: computador em rack. Abre a interface (a porta de vidro abre sozinha) com 4 slots de placas empilhadas.
+  Placa de Computacao = 1 CPU + 4 pentes de memoria; Placa Grafica = 1 placa de video; Placa de Enlace = liga o servidor a outros servidores
+  (encostados ou por Cabo de Dados), formando um cluster que divide CPU/RAM. Precisa de EEPROM no slot proprio. Refrigerador perto = 100% do desempenho.
+  Agachado + clique abre/fecha a porta. Monitores e teclados funcionam encostados nele como no gabinete.
+- **Celular**: cada um tem ID de 7 digitos (aparece na dica do item). Tela de bloqueio e senha opcionais, mensagens por ID, contatos, apps
+  (Relogio, GPS, Clima, Cobra, Calculadora, Notas, Terminal na Loja). **Chip SIM**: com o chip na outra mao, clique direito no celular.
+  **Sinal**: celular = chip + Antena de Celular num ponto alto (Y minimo e ceu aberto, alcance cresce com a altura); Wi-Fi = perto de um Roteador.
+- **Sistema proprio e apps proprios**: veja docs/CELULAR.md.
+- Notebook gamer, impressora de 2 blocos, cadeira gamer, roteador e antena novos. Regenerar assets: `python3 tools/gen_textures.py && python3 tools/gen_models.py && python3 tools/gen_phone_icons.py`.
+ (NeoForge 1.21.1, Java 21)
 
 Fase 4: pecas no gabinete (CPU, RAM, GPU, EEPROM), computador compacto, roteador, impressora e cadeira.
 

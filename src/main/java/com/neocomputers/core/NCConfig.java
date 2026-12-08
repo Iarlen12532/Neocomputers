@@ -27,6 +27,11 @@ public final class NCConfig {
     public static final ModConfigSpec.DoubleValue DC_SYNERGY;
     public static final ModConfigSpec.BooleanValue DC_SHARE;
     public static final ModConfigSpec.IntValue DC_MAX_BLOCKS;
+    public static final ModConfigSpec.IntValue ANTENNA_MIN_Y;
+    public static final ModConfigSpec.IntValue ANTENNA_BASE_RANGE;
+    public static final ModConfigSpec.DoubleValue ANTENNA_RANGE_PER_BLOCK;
+    public static final ModConfigSpec.IntValue ANTENNA_MAX_RANGE;
+    public static final ModConfigSpec.IntValue WIFI_RANGE;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -71,6 +76,17 @@ public final class NCConfig {
                 .defineInRange("synergy", 0.05, 0.0, 1.0);
         DC_SHARE = b.comment("Divide o bonus entre os computadores ligados a mesma rede.").define("shareAmongComputers", true);
         DC_MAX_BLOCKS = b.comment("Tamanho maximo da rede varrida (blocos).").defineInRange("maxBlocks", 512, 8, 8192);
+        b.pop();
+        b.push("phone");
+        ANTENNA_MIN_Y = b.comment("Altura minima (Y) da antena de celular; ela tambem precisa ver o ceu.")
+                .defineInRange("antennaMinY", 80, -64, 320);
+        ANTENNA_BASE_RANGE = b.comment("Alcance base (blocos) de uma antena na altura minima.")
+                .defineInRange("antennaBaseRange", 96, 8, 4096);
+        ANTENNA_RANGE_PER_BLOCK = b.comment("Alcance extra (blocos) por bloco de altura acima do minimo.")
+                .defineInRange("antennaRangePerBlock", 2.0, 0.0, 64.0);
+        ANTENNA_MAX_RANGE = b.comment("Alcance maximo de uma antena (blocos).")
+                .defineInRange("antennaMaxRange", 400, 8, 8192);
+        WIFI_RANGE = b.comment("Alcance do Wi-Fi do roteador (blocos).").defineInRange("wifiRange", 24, 2, 256);
         b.pop();
         SPEC = b.build();
     }

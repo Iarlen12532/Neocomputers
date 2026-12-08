@@ -3,7 +3,10 @@ package com.neocomputers.core.registry;
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.blockentity.ComputerCaseBlockEntity;
 import com.neocomputers.core.blockentity.MonitorBlockEntity;
-import com.neocomputers.datacenter.DataCenterBlockEntity;
+import com.neocomputers.datacenter.CoolerBlockEntity;
+import com.neocomputers.datacenter.ServerBlockEntity;
+import com.neocomputers.phone.CellAntennaBlockEntity;
+import com.neocomputers.phone.RouterBlockEntity;
 import com.neocomputers.devices.CompactComputerBlockEntity;
 import com.neocomputers.devices.PrinterBlockEntity;
 import java.util.function.Supplier;
@@ -31,9 +34,21 @@ public final class ModBlockEntities {
             BLOCK_ENTITIES.register("printer", () ->
                     BlockEntityType.Builder.of(PrinterBlockEntity::new, ModBlocks.PRINTER.get()).build(null));
 
-    public static final Supplier<BlockEntityType<DataCenterBlockEntity>> DATA_CENTER =
-            BLOCK_ENTITIES.register("data_center", () ->
-                    BlockEntityType.Builder.of(DataCenterBlockEntity::new, ModBlocks.DATA_CENTER.get()).build(null));
+    public static final Supplier<BlockEntityType<ServerBlockEntity>> SERVER =
+            BLOCK_ENTITIES.register("server", () ->
+                    BlockEntityType.Builder.of(ServerBlockEntity::new, ModBlocks.SERVER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<CoolerBlockEntity>> COOLER =
+            BLOCK_ENTITIES.register("cooler", () ->
+                    BlockEntityType.Builder.of(CoolerBlockEntity::new, ModBlocks.COOLER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<RouterBlockEntity>> ROUTER =
+            BLOCK_ENTITIES.register("router", () ->
+                    BlockEntityType.Builder.of(RouterBlockEntity::new, ModBlocks.ROUTER.get()).build(null));
+
+    public static final Supplier<BlockEntityType<CellAntennaBlockEntity>> CELL_ANTENNA =
+            BLOCK_ENTITIES.register("cell_antenna", () ->
+                    BlockEntityType.Builder.of(CellAntennaBlockEntity::new, ModBlocks.CELL_ANTENNA.get()).build(null));
 
     private ModBlockEntities() {}
 }

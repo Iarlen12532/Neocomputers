@@ -32,12 +32,16 @@ public class ModRecipes extends RecipeProvider {
         shaped(o, ModBlocks.MONITOR.get(), 1, new String[]{"III", "IGI", "IRI"}, 'I', iron, 'G', glass, 'R', red);
         shaped(o, ModBlocks.KEYBOARD.get(), 1, new String[]{"BBB", "III"}, 'B', btn, 'I', iron);
         shaped(o, ModBlocks.COMPACT_COMPUTER.get(), 1, new String[]{"IGI", "IRI", "BBB"}, 'I', iron, 'G', glass, 'R', red, 'B', btn);
+        shaped(o, ModBlocks.CELL_ANTENNA.get(), 1, new String[]{" R ", " I ", "III"}, 'I', iron, 'R', red);
+        shaped(o, ModItems.SIM_CARD.get(), 2, new String[]{"NNN", "NIN", "NNN"}, 'N', nug, 'I', iron);
+        shaped(o, ModItems.SERVER_BOARD_COMPUTE.get(), 1, new String[]{"IRI", "GCG", "IMI"}, 'I', iron, 'R', red, 'G', gold, 'C', ModItems.CPU_1.get(), 'M', ModItems.MEMORY_1.get());
+        shaped(o, ModItems.SERVER_BOARD_GRAPHICS.get(), 1, new String[]{"IGI", "RPR", "III"}, 'I', iron, 'G', glass, 'R', red, 'P', ModItems.GPU_1.get());
+        shaped(o, ModItems.SERVER_BOARD_LINK.get(), 1, new String[]{"IEI", "RGR", "III"}, 'I', iron, 'E', Items.ENDER_PEARL, 'R', red, 'G', gold);
         shaped(o, ModBlocks.ROUTER.get(), 1, new String[]{"IRI", "RGR", "IRI"}, 'I', iron, 'R', red, 'G', gold);
         shaped(o, ModBlocks.PRINTER.get(), 1, new String[]{"III", "IPI", "IRI"}, 'I', iron, 'P', Items.PAPER, 'R', red);
         shaped(o, ModBlocks.CHAIR.get(), 1, new String[]{"W  ", "WWW", " I "}, 'W', Items.BLUE_WOOL, 'I', iron);
 
-        shaped(o, ModBlocks.DATA_CENTER.get(), 1, new String[]{"ICI", "RMR", "III"},
-                'I', iron, 'C', ModItems.CPU_2.get(), 'M', ModItems.MEMORY_2.get(), 'R', red);
+        shaped(o, ModBlocks.SERVER.get(), 1, new String[]{"III", "ICI", "IRI"}, 'I', iron, 'C', ModBlocks.COMPUTER_CASE.get(), 'R', red);
         shaped(o, ModBlocks.COOLER.get(), 1, new String[]{"IBI", "BPB", "IRI"},
                 'I', iron, 'B', Items.IRON_BARS, 'P', Items.PACKED_ICE, 'R', red);
         shaped(o, ModBlocks.DATA_CABLE.get(), 6, new String[]{"III", "RRR", "III"}, 'I', iron, 'R', red);

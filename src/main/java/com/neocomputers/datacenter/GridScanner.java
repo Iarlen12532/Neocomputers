@@ -1,9 +1,7 @@
 package com.neocomputers.datacenter;
 
 import com.neocomputers.core.NCConfig;
-import com.neocomputers.core.blockentity.ComputerCaseBlockEntity;
 import java.util.ArrayDeque;
-import java.util.Collection;
 import java.util.HashSet;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -11,32 +9,45 @@ import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 
 /**
- * Percorre a rede de data centers (flood fill por blocos GridConductor) e calcula o bonus
- * de desempenho. Rode so na thread do servidor.
+ * Percorre a rede fisica de um servidor (flood fill por blocos GridConductor: servidor, refrigerador e cabo)
+ * e calcula refrigeracao e cluster. Rode so na thread do servidor.
  */
 public final class GridScanner {
-    public record Result(int dataCenters, int activeCenters, int cooledCenters, int coolers, int computers,
-                         double budgetBonus, int ramBonusKb, int threads) {
-        public static final Result NONE = new Result(0, 0, 0, 0, 0, 0.0, 0, 1);
+    /**
+     * @param servers          servidores na rede (todos precisam de refrigeracao)
+     * @param coolers          refrigeradores na rede
+     * @param cooling          fator de desempenho por refrigeracao (1.0 = tudo refrigerado)
+     * @param linked           servidores com placa de enlace (formam o cluster)
+     * @param poweredLinked    desses, quantos estao ligados
+     * @param clusterBudget    soma do desempenho (multiplicador de instrucoes) dos servidores do cluster
+     * @param clusterRamKb     soma da RAM do cluster
+     * @param clusterBoards    soma das placas de computacao do cluster (para as threads)
+     */
+    public record Result(int servers, int coolers, double cooling, int linked, int poweredLinked,
+                         double clusterBudget, int clusterRamKb, int clusterBoards) {
+        public boolean cooled() { return cooling >= 0.999; }
     }
 
-    public static Result scan(ServerLevel level, Collection<BlockPos> starts) {
+    public static Result scan(ServerLevel level, BlockPos origin) {
         Set<BlockPos> seen = new HashSet<>();
-        Set<BlockPos> computers = new HashSet<>();
         ArrayDeque<BlockPos> queue = new ArrayDeque<>();
-        for (BlockPos s : starts) {
-            if (level.hasChunkAt(s) && level.getBlockState(s).getBlock() instanceof GridConductor && seen.add(s)) queue.add(s);
-        }
-        if (queue.isEmpty()) return Result.NONE;
-
+        seen.add(origin);
+        queue.add(origin);
         int max = NCConfig.DC_MAX_BLOCKS.get();
-        int centers = 0, active = 0, coolers = 0;
+        int servers = 0, coolers = 0, linked = 0, poweredLinked = 0, boards = 0, ram = 0;
+        double budget = 0;
         while (!queue.isEmpty() && seen.size() <= max) {
             BlockPos p = queue.poll();
             Object block = level.getBlockState(p).getBlock();
-            if (block instanceof DataCenterBlock) {
-                centers++;
-                if (level.getBlockEntity(p) instanceof DataCenterBlockEntity be && be.isActive()) active++;
+            if (block instanceof ServerBlock) {
+                servers++;
+                if (level.getBlockEntity(p) instanceof ServerBlockEntity be && be.hasLink()) {
+                    linked++;
+                    if (be.isPowered()) poweredLinked++;
+                    budget += be.ownBudget();
+                    ram += be.ownRamKb();
+                    boards += be.ownBoards();
+                }
             } else if (block instanceof CoolerBlock) {
                 coolers++;
             }
@@ -46,22 +57,15 @@ public final class GridScanner {
                 if (level.getBlockState(n).getBlock() instanceof GridConductor) {
                     seen.add(n);
                     queue.add(n);
-                } else if (level.getBlockEntity(n) instanceof ComputerCaseBlockEntity be && be.isPowered()) {
-                    computers.add(n);
                 }
             }
         }
-
-        int cooledCap = NCConfig.DC_COOLER_CAPACITY.get() * coolers;
-        int cooled = NCConfig.DC_REQUIRE_COOLING.get() ? Math.min(active, cooledCap) : active;
-        double effective = cooled + (active - cooled) * NCConfig.DC_UNCOOLED_FACTOR.get();
-        double total = effective * (1.0 + NCConfig.DC_SYNERGY.get() * Math.max(0.0, effective - 1.0));
-        double share = NCConfig.DC_SHARE.get() ? 1.0 / Math.max(1, computers.size()) : 1.0;
-
-        double budget = total * NCConfig.DC_BUDGET_PER_NODE.get() * share;
-        int ram = (int) Math.min((double) NCConfig.DC_RAM_CAP_KB.get(), total * NCConfig.DC_RAM_PER_NODE_KB.get() * share);
-        int threads = 1 + (int) Math.floor(total * NCConfig.DC_THREADS_PER_NODE.get());
-        return new Result(centers, active, cooled, coolers, computers.size(), budget, ram, threads);
+        double cooling = 1.0;
+        if (NCConfig.DC_REQUIRE_COOLING.get() && servers > 0) {
+            double frac = Math.min(1.0, (double) coolers * NCConfig.DC_COOLER_CAPACITY.get() / servers);
+            cooling = frac + (1.0 - frac) * NCConfig.DC_UNCOOLED_FACTOR.get();
+        }
+        return new Result(servers, coolers, cooling, linked, poweredLinked, budget, ram, boards);
     }
 
     private GridScanner() {}

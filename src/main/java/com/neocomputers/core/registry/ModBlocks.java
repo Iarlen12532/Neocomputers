@@ -10,7 +10,8 @@ import com.neocomputers.core.block.PrinterBlock;
 import com.neocomputers.core.block.RouterBlock;
 import com.neocomputers.datacenter.CoolerBlock;
 import com.neocomputers.datacenter.DataCableBlock;
-import com.neocomputers.datacenter.DataCenterBlock;
+import com.neocomputers.datacenter.ServerBlock;
+import com.neocomputers.phone.CellAntennaBlock;
 import net.minecraft.world.level.block.SoundType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.neoforged.neoforge.registries.DeferredBlock;
@@ -35,16 +36,18 @@ public final class ModBlocks {
     public static final DeferredBlock<CompactComputerBlock> COMPACT_COMPUTER =
             BLOCKS.register("compact_computer", () -> new CompactComputerBlock(machine().noOcclusion()));
     public static final DeferredBlock<RouterBlock> ROUTER =
-            BLOCKS.register("router", () -> new RouterBlock(machine()));
+            BLOCKS.register("router", () -> new RouterBlock(machine().noOcclusion()));
     public static final DeferredBlock<PrinterBlock> PRINTER =
-            BLOCKS.register("printer", () -> new PrinterBlock(machine()));
+            BLOCKS.register("printer", () -> new PrinterBlock(machine().noOcclusion()));
     public static final DeferredBlock<ChairBlock> CHAIR =
             BLOCKS.register("chair", () -> new ChairBlock(
                     BlockBehaviour.Properties.of().strength(1.0f).sound(SoundType.WOOL).noOcclusion()));
 
     // Fase 5
-    public static final DeferredBlock<DataCenterBlock> DATA_CENTER =
-            BLOCKS.register("data_center", () -> new DataCenterBlock(machine()));
+    public static final DeferredBlock<ServerBlock> SERVER =
+            BLOCKS.register("server", () -> new ServerBlock(machine().noOcclusion()));
+    public static final DeferredBlock<CellAntennaBlock> CELL_ANTENNA =
+            BLOCKS.register("cell_antenna", () -> new CellAntennaBlock(machine().noOcclusion()));
     public static final DeferredBlock<CoolerBlock> COOLER =
             BLOCKS.register("cooler", () -> new CoolerBlock(machine()));
     public static final DeferredBlock<DataCableBlock> DATA_CABLE =

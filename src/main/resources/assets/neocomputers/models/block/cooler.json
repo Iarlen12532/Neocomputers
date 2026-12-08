@@ -1,0 +1,8 @@
+{
+ "parent": "minecraft:block/cube_bottom_top",
+ "textures": {
+  "top": "neocomputers:block/cooler_top",
+  "bottom": "neocomputers:block/cooler_top",
+  "side": "neocomputers:block/cooler_side"
+ }
+}

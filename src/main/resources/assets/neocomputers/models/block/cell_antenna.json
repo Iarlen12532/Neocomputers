@@ -1,0 +1,264 @@
+{
+ "parent": "minecraft:block/block",
+ "ambientocclusion": false,
+ "textures": {
+  "base": "neocomputers:block/an_base",
+  "lat": "neocomputers:block/an_lattice",
+  "pan": "neocomputers:block/an_panel",
+  "bea": "neocomputers:block/an_beacon",
+  "particle": "neocomputers:block/an_base"
+ },
+ "elements": [
+  {
+   "from": [
+    2,
+    0,
+    2
+   ],
+   "to": [
+    14,
+    1.5,
+    14
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    1.5,
+    7
+   ],
+   "to": [
+    9,
+    14.4,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    5.2,
+    1.5,
+    5.2
+   ],
+   "to": [
+    10.8,
+    12.5,
+    10.8
+   ],
+   "faces": {
+    "north": {
+     "texture": "#lat"
+    },
+    "south": {
+     "texture": "#lat"
+    },
+    "east": {
+     "texture": "#lat"
+    },
+    "west": {
+     "texture": "#lat"
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    9,
+    3.4
+   ],
+   "to": [
+    9.6,
+    15.6,
+    4.4
+   ],
+   "faces": {
+    "north": {
+     "texture": "#pan"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    11.6,
+    9,
+    6.4
+   ],
+   "to": [
+    12.6,
+    15.6,
+    9.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#pan"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    6.4,
+    9,
+    11.6
+   ],
+   "to": [
+    9.6,
+    15.6,
+    12.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#pan"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#base"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    3.4,
+    9,
+    6.4
+   ],
+   "to": [
+    4.4,
+    15.6,
+    9.6
+   ],
+   "faces": {
+    "north": {
+     "texture": "#base"
+    },
+    "south": {
+     "texture": "#base"
+    },
+    "east": {
+     "texture": "#base"
+    },
+    "west": {
+     "texture": "#pan"
+    },
+    "up": {
+     "texture": "#base"
+    },
+    "down": {
+     "texture": "#base"
+    }
+   }
+  },
+  {
+   "from": [
+    7,
+    14.4,
+    7
+   ],
+   "to": [
+    9,
+    16,
+    9
+   ],
+   "faces": {
+    "north": {
+     "texture": "#bea"
+    },
+    "south": {
+     "texture": "#bea"
+    },
+    "east": {
+     "texture": "#bea"
+    },
+    "west": {
+     "texture": "#bea"
+    },
+    "up": {
+     "texture": "#bea"
+    },
+    "down": {
+     "texture": "#bea"
+    }
+   }
+  }
+ ],
+ "render_type": "minecraft:cutout"
+}

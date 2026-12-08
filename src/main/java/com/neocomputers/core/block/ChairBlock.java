@@ -24,7 +24,8 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 /** Cadeira de escritorio: clique direito para sentar. */
 public class ChairBlock extends HorizontalDirectionalBlock {
     public static final MapCodec<ChairBlock> CODEC = simpleCodec(ChairBlock::new);
-    private static final double[][] BOXES = {{3, 0, 3, 13, 1, 13}, {7, 1, 7, 9, 6, 9}, {2, 6, 2, 14, 8, 14}, {2, 8, 12, 14, 16, 14}};
+    private static final double[][] BOXES = {{2, 0, 2, 14, 2.6, 14}, {7, 2.6, 7, 9, 6.4, 9}, {3, 6.4, 2.6, 13, 9.9, 13.4}, {2.6, 9.9, 12.2, 13.4, 16, 13.8},
+            {1.4, 9, 4, 3.4, 12.3, 11}, {12.6, 9, 4, 14.6, 12.3, 11}};
     private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
     static {
         for (Direction d : Direction.Plane.HORIZONTAL) SHAPES.put(d, ShapeUtil.build(d, BOXES));

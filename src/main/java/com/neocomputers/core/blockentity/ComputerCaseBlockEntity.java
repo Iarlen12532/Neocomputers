@@ -1,19 +1,17 @@
 package com.neocomputers.core.blockentity;
 
-import com.neocomputers.core.NCConfig;
 import com.neocomputers.core.data.EepromContent;
 import com.neocomputers.core.inventory.CaseInventory;
 import com.neocomputers.core.item.ComponentItem;
 import com.neocomputers.core.registry.ModBlockEntities;
 import com.neocomputers.core.registry.ModBlocks;
 import com.neocomputers.core.registry.ModDataComponents;
-import com.neocomputers.datacenter.GridScanner;
+import com.neocomputers.core.block.PrinterBlock;
 import com.neocomputers.devices.ComponentProvider;
 import com.neocomputers.network.FrameCodec;
 import com.neocomputers.network.FramePayload;
 import com.neocomputers.vm.EepromData;
 import com.neocomputers.vm.LuaMachine;
-import com.neocomputers.vm.MachineManager;
 import com.neocomputers.vm.ScreenBuffer;
 import com.neocomputers.vm.components.EepromComponent;
 import com.neocomputers.vm.components.GpuComponent;
@@ -35,7 +33,9 @@ import net.minecraft.world.Containers;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.properties.DoubleBlockHalf;
 import net.minecraft.world.level.block.state.BlockState;
 import net.neoforged.neoforge.network.PacketDistributor;
 
@@ -164,7 +164,13 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         String net = routerNetwork(level);
         if (net != null) m.addComponent(new ModemComponent(m, addr, net, com.neocomputers.phone.PhoneManager.NET)); // roteador tambem liga a rede dos celulares
         for (Direction d : Direction.values()) {
-            if (level.getBlockEntity(getBlockPos().relative(d)) instanceof ComponentProvider cp) {
+            BlockPos np = getBlockPos().relative(d);
+            BlockEntity nbe = level.getBlockEntity(np);
+            BlockState nst = level.getBlockState(np);
+            if (nbe == null && nst.getBlock() instanceof PrinterBlock && nst.getValue(PrinterBlock.HALF) == DoubleBlockHalf.UPPER) {
+                nbe = level.getBlockEntity(np.below()); // impressora alta: a metade de cima conta como a de baixo
+            }
+            if (nbe instanceof ComponentProvider cp) {
                 m.addComponent(cp.createComponent(addr));
             }
         }
@@ -179,23 +185,16 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         return list;
     }
 
-    /** Soma o bonus do supercomputador (data centers ligados) as pecas do gabinete. */
-    private void applyGrid(ServerLevel level, LuaMachine m, Spec sp) {
-        GridScanner.Result g = GridScanner.scan(level, neighborPositions());
-        m.budgetMultiplier = sp.budget() + g.budgetBonus();
-        m.totalMemoryKb = sp.memoryKb() + g.ramBonusKb();
-        m.threads = g.threads();
-        if (g.threads() > 1) MachineManager.ensureThreads(NCConfig.VM_THREADS.get() + g.threads() - 1);
+    /** Aplica velocidade/memoria/threads a maquina. Servidores sobrescrevem (cluster e refrigeracao). */
+    protected void applyGrid(ServerLevel level, LuaMachine m, Spec sp) {
+        m.budgetMultiplier = sp.budget();
+        m.totalMemoryKb = sp.memoryKb();
+        m.threads = 1;
     }
 
     /** Texto do comando /nc grid. */
     public String gridInfo(ServerLevel level) {
-        GridScanner.Result g = GridScanner.scan(level, neighborPositions());
-        if (g.dataCenters() == 0) return "Nenhum data center conectado (encoste em um data center, refrigerador ou cabo).";
-        return String.format(Locale.ROOT,
-                "Data centers: %d (ativos %d, refrigerados %d) | refrigeradores: %d | computadores ligados: %d | instrucoes x%.2f | RAM +%d KB | threads %d",
-                g.dataCenters(), g.activeCenters(), g.cooledCenters(), g.coolers(), g.computers(),
-                spec().budget() + g.budgetBonus(), g.ramBonusKb(), g.threads());
+        return "Isto nao e um servidor. So servidores formam clusters (placa de enlace + cabo de dados).";
     }
 
     /** Identificador do grupo de roteadores encostados (flood fill), ou null. */

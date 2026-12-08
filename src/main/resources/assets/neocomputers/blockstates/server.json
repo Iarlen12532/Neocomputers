@@ -1,0 +1,34 @@
+{
+ "variants": {
+  "facing=north,open=false": {
+   "model": "neocomputers:block/server"
+  },
+  "facing=north,open=true": {
+   "model": "neocomputers:block/server"
+  },
+  "facing=east,open=false": {
+   "model": "neocomputers:block/server",
+   "y": 90
+  },
+  "facing=east,open=true": {
+   "model": "neocomputers:block/server",
+   "y": 90
+  },
+  "facing=south,open=false": {
+   "model": "neocomputers:block/server",
+   "y": 180
+  },
+  "facing=south,open=true": {
+   "model": "neocomputers:block/server",
+   "y": 180
+  },
+  "facing=west,open=false": {
+   "model": "neocomputers:block/server",
+   "y": 270
+  },
+  "facing=west,open=true": {
+   "model": "neocomputers:block/server",
+   "y": 270
+  }
+ }
+}

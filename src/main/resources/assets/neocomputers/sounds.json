@@ -1,29 +1,86 @@
 {
   "rack_hum": {
+    "subtitle": "subtitles.neocomputers.rack_hum",
     "sounds": [
       {
         "name": "neocomputers:rack_hum",
-        "volume": 0.5,
+        "volume": 0.6,
         "attenuation_distance": 14
       }
     ]
   },
+  "disk_beep": {
+    "subtitle": "subtitles.neocomputers.disk_beep",
+    "sounds": [
+      {
+        "name": "neocomputers:disk_beep_1",
+        "volume": 0.5,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "neocomputers:disk_beep_2",
+        "volume": 0.5,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "neocomputers:disk_beep_3",
+        "volume": 0.5,
+        "attenuation_distance": 10
+      }
+    ]
+  },
   "hdd_seek": {
+    "subtitle": "subtitles.neocomputers.hdd_seek",
     "sounds": [
       {
         "name": "neocomputers:hdd_seek_1",
-        "volume": 0.4,
+        "volume": 0.55,
         "attenuation_distance": 10
       },
       {
         "name": "neocomputers:hdd_seek_2",
-        "volume": 0.4,
+        "volume": 0.55,
         "attenuation_distance": 10
       },
       {
         "name": "neocomputers:hdd_seek_3",
-        "volume": 0.4,
+        "volume": 0.55,
         "attenuation_distance": 10
+      }
+    ]
+  },
+  "data_read": {
+    "subtitle": "subtitles.neocomputers.data_read",
+    "sounds": [
+      {
+        "name": "neocomputers:data_read_1",
+        "volume": 0.5,
+        "attenuation_distance": 10
+      },
+      {
+        "name": "neocomputers:data_read_2",
+        "volume": 0.5,
+        "attenuation_distance": 10
+      }
+    ]
+  },
+  "fan_overheat": {
+    "subtitle": "subtitles.neocomputers.fan_overheat",
+    "sounds": [
+      {
+        "name": "neocomputers:fan_overheat",
+        "volume": 0.6,
+        "attenuation_distance": 16
+      }
+    ]
+  },
+  "coolant_flow": {
+    "subtitle": "subtitles.neocomputers.coolant_flow",
+    "sounds": [
+      {
+        "name": "neocomputers:coolant_flow",
+        "volume": 0.5,
+        "attenuation_distance": 12
       }
     ]
   }

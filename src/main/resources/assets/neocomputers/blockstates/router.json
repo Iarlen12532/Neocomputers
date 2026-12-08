@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=north": {
+   "model": "neocomputers:block/router"
+  },
+  "facing=east": {
+   "model": "neocomputers:block/router",
+   "y": 90
+  },
+  "facing=south": {
+   "model": "neocomputers:block/router",
+   "y": 180
+  },
+  "facing=west": {
+   "model": "neocomputers:block/router",
+   "y": 270
+  }
+ }
+}
