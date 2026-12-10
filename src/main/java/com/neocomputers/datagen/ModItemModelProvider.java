@@ -16,7 +16,7 @@ public class ModItemModelProvider extends ItemModelProvider {
             withExistingParent(n, modLoc("block/" + n));
         }
         for (String n : new String[] {"cpu_1", "cpu_2", "cpu_3", "memory_1", "memory_2", "memory_3",
-                "gpu_1", "gpu_2", "gpu_3", "eeprom", "printed_page", "phone",
+                "gpu_1", "gpu_2", "gpu_3", "eeprom", "printed_page",
                 "server_board_compute", "server_board_graphics", "server_board_link", "sim_card"}) {
             withExistingParent(n, mcLoc("item/generated")).texture("layer0", modLoc("item/" + n));
         }

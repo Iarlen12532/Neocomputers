@@ -3,6 +3,8 @@ package com.neocomputers.phone;
 import com.neocomputers.network.FrameCodec;
 import com.neocomputers.network.FramePayload;
 import com.neocomputers.network.InputPayload;
+import com.neocomputers.network.PhotoPayload;
+import com.neocomputers.network.PhotoRequestPayload;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
@@ -83,6 +85,18 @@ public final class PhoneManager {
         }
     }
 
+    /** Foto recebida do cliente (camera do celular): guarda na galeria e avisa o sistema. */
+    public static void onPhoto(ServerPlayer p, byte[] z) {
+        String id = ACTIVE.get(p.getUUID());
+        PhoneSession s = id == null ? null : SESSIONS.get(id);
+        if (s == null) return;
+        byte[] raw = FrameCodec.decompress(z, PhotoPayload.W, PhotoPayload.H);
+        if (raw == null) return;
+        s.store.addPhoto(id, z);
+        s.screenOpen = true;                    // o cliente reabre a tela do celular logo apos enviar
+        s.machine.pushSignal("phone_photo", s.store.photoCount(id));
+    }
+
     /** Envia uma mensagem de um celular para o ID de outro; chamado da thread da VM. */
     public static boolean deliver(String fromId, String toId, String text) {
         if (!PhoneStore.validId(toId) || text.isBlank()) return false;
@@ -140,6 +154,11 @@ public final class PhoneManager {
             if (t % 20 == 0) { updateSignals(p, s, false); flush(s); }
             String note = s.notice;
             if (note != null) { s.notice = null; p.displayClientMessage(Component.literal("[Celular] " + note), false); }
+            int pr = s.photoRequest;
+            if (pr != 0) {
+                s.photoRequest = 0;
+                if (s.screenOpen) PacketDistributor.sendToPlayer(p, new PhotoRequestPayload(pr == 2));
+            }
             if (s.tick(t)) sendFrame(p, s);
         }
     }

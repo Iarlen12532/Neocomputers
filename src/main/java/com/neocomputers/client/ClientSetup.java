@@ -17,6 +17,7 @@ public final class ClientSetup {
     public static void screens(RegisterMenuScreensEvent e) {
         e.register(ModMenus.CASE.get(), CaseScreen::new);
         e.register(ModMenus.SERVER.get(), ServerScreen::new);
+        e.register(ModMenus.LAPTOP.get(), LaptopScreen::new);
     }
 
     @SubscribeEvent

@@ -2,6 +2,7 @@ package com.neocomputers.core.registry;
 
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.menu.CaseMenu;
+import com.neocomputers.core.menu.LaptopMenu;
 import com.neocomputers.core.menu.ServerMenu;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.world.inventory.MenuType;
@@ -17,6 +18,9 @@ public final class ModMenus {
 
     public static final Supplier<MenuType<ServerMenu>> SERVER =
             MENUS.register("server", () -> IMenuTypeExtension.create(ServerMenu::new));
+
+    public static final Supplier<MenuType<LaptopMenu>> LAPTOP =
+            MENUS.register("laptop", () -> IMenuTypeExtension.create(LaptopMenu::new));
 
     private ModMenus() {}
 }

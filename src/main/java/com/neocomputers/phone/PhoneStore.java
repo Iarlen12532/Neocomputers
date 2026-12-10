@@ -22,7 +22,7 @@ import net.minecraft.world.level.saveddata.SavedData;
  */
 public final class PhoneStore extends SavedData {
     public static final int MAX_INBOX = 60, MAX_CONTACTS = 64, MAX_KEYS = 64, MAX_VALUE = 16_384,
-            MAX_PENDING = 100, MAX_APPS = 16, MAX_APP_CODE = 32_768, MAX_OS_CODE = 65_536;
+            MAX_PENDING = 100, MAX_APPS = 16, MAX_APP_CODE = 32_768, MAX_OS_CODE = 65_536, MAX_PHOTOS = 8;
 
     private static final class Data {
         final List<String[]> contacts = new ArrayList<>();   // {nome, id}
@@ -32,6 +32,7 @@ public final class PhoneStore extends SavedData {
         final Map<String, String> apps = new LinkedHashMap<>();
         String pin = "";        // hash; vazio = sem senha
         String os = "";         // codigo do sistema proprio; vazio = NeoOS
+        final List<byte[]> photos = new ArrayList<>();       // fotos (RGB 60x108 comprimido com zlib), mais nova no fim
     }
 
     private final Map<String, Data> phones = new HashMap<>();
@@ -170,6 +171,27 @@ public final class PhoneStore extends SavedData {
         return true;
     }
 
+    // ---------- fotos ----------
+    public synchronized int photoCount(String id) { return d(id).photos.size(); }
+
+    /** Foto i (1-based) comprimida, ou null. */
+    public synchronized byte[] photo(String id, int i) {
+        List<byte[]> l = d(id).photos;
+        return i >= 1 && i <= l.size() ? l.get(i - 1) : null;
+    }
+
+    public synchronized void addPhoto(String id, byte[] z) {
+        List<byte[]> l = d(id).photos;
+        l.add(z);
+        while (l.size() > MAX_PHOTOS) l.remove(0);
+        setDirty();
+    }
+
+    public synchronized void removePhoto(String id, int i) {
+        List<byte[]> l = d(id).photos;
+        if (i >= 1 && i <= l.size()) { l.remove(i - 1); setDirty(); }
+    }
+
     // ---------- NBT ----------
     private static ListTag pairs(List<String[]> l, String a, String b, String c) {
         ListTag out = new ListTag();
@@ -219,6 +241,9 @@ public final class PhoneStore extends SavedData {
             p.put("apps", map(x.apps));
             p.putString("pin", x.pin);
             p.putString("os", x.os);
+            ListTag ph = new ListTag();
+            for (byte[] z : x.photos) { CompoundTag t = new CompoundTag(); t.putByteArray("d", z); ph.add(t); }
+            p.put("photos", ph);
             list.add(p);
         }
         tag.put("phones", list);
@@ -238,6 +263,8 @@ public final class PhoneStore extends SavedData {
             readMap(p.getList("apps", Tag.TAG_COMPOUND), x.apps);
             x.pin = p.getString("pin");
             x.os = p.getString("os");
+            ListTag ph = p.getList("photos", Tag.TAG_COMPOUND);
+            for (int k = 0; k < ph.size(); k++) x.photos.add(ph.getCompound(k).getByteArray("d"));
         }
         return s;
     }

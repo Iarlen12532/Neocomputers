@@ -65,19 +65,8 @@ w("models/block/cooler.json", {"parent": "minecraft:block/cube_bottom_top",
 item_of("cooler")
 item_of("data_cable", "block/data_cable")
 
-# ------------------------------------------------------------------ notebook gamer (frente = norte; tela inclinada 22,5 graus)
-t = {"deck": "lap_deck", "front": "lap_front", "rear": "lap_rear", "side": "lap_side", "dark": "lap_dark",
-     "bezel": "lap_bezel", "lid": "lap_lid", "particle": "lap_dark"}
-els = [
-    box((1, 0.3, 1.5), (15, 1.4, 10.6), {"up": "deck", "north": "front", "east": "side", "west": "side", "all": "dark"}),
-    box((1.4, 0, 2), (3, 0.3, 3.6), "dark"), box((13, 0, 2), (14.6, 0.3, 3.6), "dark"),
-    box((1.4, 0, 8.6), (3, 0.3, 10.2), "dark"), box((13, 0, 8.6), (14.6, 0.3, 10.2), "dark"),
-    box((2, 0.4, 10.6), (14, 1.9, 11.7), {"south": "rear", "all": "dark"}),
-    box((1, 1.4, 10.6), (15, 11.8, 11.4), {"north": "bezel", "south": "lid", "all": "dark"}, ((8, 1.4, 10.6), "x", 22.5)),
-]
-w("models/block/compact_computer.json", model(t, els))
-w("blockstates/compact_computer.json", hstate("compact_computer"))
-item_of("compact_computer")
+# Notebooks: veja tools/gen_laptops.py (modelos convertidos de tools/laptop_models/)
+
 
 # ------------------------------------------------------------------ impressora multifuncional (2 blocos de altura)
 t = {"body": "pr_body", "dark": "pr_dark", "cab": "pr_cabinet", "upf": "pr_upper", "scan": "pr_scanner",

@@ -13,17 +13,18 @@
 3. Se o seu sistema falhar 2 vezes seguidas, o celular volta sozinho para o NeoOS. Agachado com a outra mao vazia tambem restaura o NeoOS.
 
 O codigo roda como a EEPROM de um computador, com `component.gpu` (tela 144x256, texto 6x8) e `component.phone`. Eventos: `touch(addr,x,y,botao)`,
-`key_down(addr,char,codigo)`, `phone_message(deId,texto)`, `phone_signal()`, `phone_wake()`.
+`key_down(addr,char,codigo)`, `phone_message(deId,texto)`, `phone_signal()`, `phone_wake()`, `phone_photo(total)` (foto nova salva).
 
 ## API `component.phone`
 `id() sim() signal()->celular,wifi internet() time() weather() pos()->x,y,z,yaw,dim hasPin() checkPin(s) setPin(atual,nova) lock() locked()`
 `send(id,texto)->ok,motivo inbox() clearInbox() contacts() addContact(nome,id) removeContact(id)`
+`takePhoto(selfie) photoCount() photo(i[,escala]) deletePhoto(i)` (camera: `takePhoto` fecha a tela por um instante, fotografa o que o jogador ve (selfie = camera frontal) e devolve o resultado no sinal `phone_photo`; `photo` retorna largura, altura e bytes RGB, prontos para `gpu.blit`; escala 2 = dobro, -2 = metade; maximo 8 fotos de 60x108).
 `get(chave) set(chave,valor) apps() appCode(nome) install(nome,codigo) uninstall(nome) installOS(codigo) resetOS() osInfo()`
 Com senha definida, o servidor bloqueia tudo (exceto id, sim, signal, internet, time, hasPin, checkPin, locked, osInfo) ate `checkPin` acertar.
 
 ## Apps proprios (rodam dentro do NeoOS)
 Grave numa EEPROM com **rotulo** `app:NomeDoApp` (letras e numeros, ate 16) e use o celular agachado com ela. O codigo recebe a `api` do NeoOS
-(`api.box, api.txt, api.button, api.hit, api.toast, api.wrap, api.clip, api.C, api.W, api.H, api.home`) e retorna uma tabela:
+(`api.box, api.txt, api.rbox, api.button, api.hit, api.toast, api.wrap, api.clip, api.C, api.W, api.H, api.home, api.header(titulo, voltar), api.row, api.field, api.mix, api.vgrad`) e retorna uma tabela:
 
 ```lua
 local api = ...

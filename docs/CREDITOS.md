@@ -13,7 +13,8 @@
   (`server.json`, com 1,5 px de recuo na frente para a porta animada) e modelos/multipart do cabo de fibra. O codigo Java (porta giratoria,
   servidores deslizando, LEDs) foi escrito do zero; so a ideia e o layout da textura dos servidores seguem o original.
 - Cabo de dados: textura animada (pulsos de luz) gerada por `tools/gen_assets.py` a partir da paleta do cabo original.
-- **Originais deste projeto**: notebook gamer, impressora multifuncional de 2 blocos, cadeira gamer, roteador Wi-Fi, antena de celular, refrigerador
+- **Modelos de notebook** (tools/laptop_models/): enviados pelo autor do projeto; texturas desenhadas por codigo (tools/gen_laptops.py).
+- **Originais deste projeto**: celular 3D (frente/costas), notebook gamer, impressora multifuncional de 2 blocos, cadeira gamer, roteador Wi-Fi, antena de celular, refrigerador
   (e ventoinha), placas de servidor, chip SIM, icones do NeoOS e todas as texturas correspondentes (`tools/gen_textures.py`, `tools/gen_models.py`,
   `tools/gen_phone_icons.py`). O Device Mod (sem licenca) so serviu de referencia de proporcoes; nada dele foi copiado.
 

@@ -1,10 +1,13 @@
 package com.neocomputers.phone;
 
+import com.neocomputers.network.FrameCodec;
+import com.neocomputers.network.PhotoPayload;
 import com.neocomputers.vm.Component;
 import java.util.List;
 import java.util.Set;
 import java.util.UUID;
 import org.luaj.vm2.LuaError;
+import org.luaj.vm2.LuaString;
 import org.luaj.vm2.LuaTable;
 import org.luaj.vm2.LuaValue;
 import org.luaj.vm2.Varargs;
@@ -30,7 +33,8 @@ public final class PhoneComponent implements Component {
         return Set.of("id", "owner", "sim", "signal", "internet", "time", "weather", "pos",
                 "hasPin", "checkPin", "setPin", "lock", "locked",
                 "send", "inbox", "clearInbox", "contacts", "addContact", "removeContact",
-                "get", "set", "apps", "appCode", "install", "uninstall", "installOS", "resetOS", "osInfo");
+                "get", "set", "apps", "appCode", "install", "uninstall", "installOS", "resetOS", "osInfo",
+                "takePhoto", "photoCount", "photo", "deletePhoto");
     }
 
     private static LuaTable list(List<String> l) {
@@ -43,7 +47,9 @@ public final class PhoneComponent implements Component {
 
     @Override
     public Varargs invoke(String m, Varargs a) {
-        if (!s.unlocked && !OPEN.contains(m)) throw new LuaError("celular bloqueado");
+        if (!s.unlocked && !OPEN.contains(m) && !(m.equals("get") && "wall".equals(a.optjstring(1, "")))) {
+            throw new LuaError("celular bloqueado");   // o papel de parede e a unica chave lida na tela de bloqueio
+        }
         String id = s.id;
         switch (m) {
             case "id": return LuaValue.valueOf(id);
@@ -118,6 +124,33 @@ public final class PhoneComponent implements Component {
                 return bool(ok);
             }
             case "resetOS": s.store.setOs(id, ""); s.rebootRequested = true; return LuaValue.NONE;
+            case "takePhoto": {                       // true = pedido enviado; a foto chega no sinal phone_photo
+                if (!s.screenOpen) return bool(false);
+                s.photoRequest = a.optboolean(1, false) ? 2 : 1;
+                return bool(true);
+            }
+            case "photoCount": return LuaValue.valueOf(s.store.photoCount(id));
+            case "deletePhoto": s.store.removePhoto(id, a.checkint(1)); return LuaValue.NONE;
+            case "photo": {                           // photo(i, escala) -> largura, altura, RGB (3 bytes por pixel)
+                byte[] z = s.store.photo(id, a.checkint(1));
+                if (z == null) return LuaValue.NIL;
+                byte[] raw = FrameCodec.decompress(z, PhotoPayload.W, PhotoPayload.H);
+                if (raw == null) return LuaValue.NIL;
+                int sc = a.optint(2, 1);
+                if (sc == 1 || sc == 0 || sc > 4 || sc < -4) return LuaValue.varargsOf(new LuaValue[] {LuaValue.valueOf(PhotoPayload.W),
+                        LuaValue.valueOf(PhotoPayload.H), LuaString.valueOf(raw)});
+                int ow = PhotoPayload.W, oh = PhotoPayload.H;
+                int nw = sc > 0 ? ow * sc : ow / -sc, nh = sc > 0 ? oh * sc : oh / -sc;
+                byte[] out = new byte[nw * nh * 3];
+                for (int y = 0; y < nh; y++) {
+                    for (int x = 0; x < nw; x++) {
+                        int sx = sc > 0 ? x / sc : x * -sc, sy = sc > 0 ? y / sc : y * -sc;
+                        int so = (sy * ow + sx) * 3, d = (y * nw + x) * 3;
+                        out[d] = raw[so]; out[d + 1] = raw[so + 1]; out[d + 2] = raw[so + 2];
+                    }
+                }
+                return LuaValue.varargsOf(new LuaValue[] {LuaValue.valueOf(nw), LuaValue.valueOf(nh), LuaString.valueOf(out)});
+            }
             case "osInfo": return LuaValue.valueOf(s.store.os(id).isEmpty() ? "NeoOS" : "personalizado");
             default: throw new LuaError("no such method: " + m);
         }

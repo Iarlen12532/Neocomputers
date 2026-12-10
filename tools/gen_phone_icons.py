@@ -84,6 +84,13 @@ def snake(g):
     g.s(11, 6, "y"); g.s(11, 4, "r"); g.s(12, 4, "r")
 def custom(g):
     g.base("a"); g.line(6, 4, 4, 8, "w"); g.line(4, 8, 6, 12, "w"); g.line(10, 4, 12, 8, "w"); g.line(12, 8, 10, 12, "w")
+def camera(g):
+    g.base("a"); g.rect(2, 5, 13, 12, "w"); g.rect(5, 3, 9, 4, "w")
+    g.disc(8, 8.5, 3, "d"); g.disc(8, 8.5, 1.4, "a"); g.s(12, 6, "y")
+def gallery(g):
+    g.base("a"); g.rect(2, 3, 13, 12, "w"); g.rect(3, 4, 12, 11, "d"); g.disc(10, 6, 1.6, "y")
+    g.line(3, 11, 6, 7, "g"); g.line(6, 7, 9, 11, "g"); g.rect(3, 11, 12, 11, "g")
+    g.line(7, 11, 10, 8, "g"); g.line(10, 8, 12, 10, "g")
 def logo(g):
     g.base("a")
     g.rect(3, 3, 4, 12, "w"); g.rect(11, 3, 12, 12, "w")
@@ -101,6 +108,8 @@ icon("clock", {"a": 0x14B8A6, "w": 0xFFFFFF, "d": 0x0B6B5F}, clockf)
 icon("gps", {"a": 0xEF4444, "w": 0xFFFFFF}, gps)
 icon("weather", {"a": 0x4AA3FF, "w": 0xFFFFFF, "y": 0xFFD84A}, weather)
 icon("snake", {"a": 0x14532D, "w": 0x4ADE80, "y": 0xFFD84A, "r": 0xFF5A5A}, snake)
+icon("camera", {"a": 0xEC4899, "w": 0xFFFFFF, "d": 0x831843, "y": 0xFDE047}, camera)
+icon("gallery", {"a": 0x0EA5E9, "w": 0xFFFFFF, "d": 0x0C4A6E, "y": 0xFDE047, "g": 0x34D399}, gallery)
 icon("custom", {"a": 0x64748B, "w": 0xFFFFFF}, custom)
 icon("logo", {"a": 0x2563EB, "w": 0xFFFFFF, "b": 0x38BDF8}, logo)
 

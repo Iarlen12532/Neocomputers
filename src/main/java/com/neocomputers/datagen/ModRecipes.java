@@ -31,7 +31,11 @@ public class ModRecipes extends RecipeProvider {
         shaped(o, ModBlocks.COMPUTER_CASE.get(), 1, new String[]{"III", "IRI", "III"}, 'I', iron, 'R', red);
         shaped(o, ModBlocks.MONITOR.get(), 1, new String[]{"III", "IGI", "IRI"}, 'I', iron, 'G', glass, 'R', red);
         shaped(o, ModBlocks.KEYBOARD.get(), 1, new String[]{"BBB", "III"}, 'B', btn, 'I', iron);
-        shaped(o, ModBlocks.COMPACT_COMPUTER.get(), 1, new String[]{"IGI", "IRI", "BBB"}, 'I', iron, 'G', glass, 'R', red, 'B', btn);
+        // notebooks: mesma forma, o item do centro define o modelo (o processador vai separado, pela parte interna)
+        ItemLike[] lapCenter = {Items.REDSTONE_BLOCK, Items.DIAMOND, Items.GOLD_INGOT, Items.BLACK_DYE, Items.LAPIS_LAZULI, Items.COPPER_INGOT, Items.REDSTONE};
+        for (int i = 0; i < ModBlocks.LAPTOPS.size(); i++) {
+            shaped(o, ModBlocks.LAPTOPS.get(i).get(), 1, new String[]{"IGI", "ICI", "BBB"}, 'I', iron, 'G', glass, 'C', lapCenter[i], 'B', btn);
+        }
         shaped(o, ModBlocks.CELL_ANTENNA.get(), 1, new String[]{" R ", " I ", "III"}, 'I', iron, 'R', red);
         shaped(o, ModItems.SIM_CARD.get(), 2, new String[]{"NNN", "NIN", "NNN"}, 'N', nug, 'I', iron);
         shaped(o, ModItems.SERVER_BOARD_COMPUTE.get(), 1, new String[]{"IRI", "GCG", "IMI"}, 'I', iron, 'R', red, 'G', gold, 'C', ModItems.CPU_1.get(), 'M', ModItems.MEMORY_1.get());

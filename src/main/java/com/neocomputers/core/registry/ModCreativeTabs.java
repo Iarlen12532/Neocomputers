@@ -20,7 +20,7 @@ public final class ModCreativeTabs {
                         out.accept(ModItems.COMPUTER_CASE.get());
                         out.accept(ModItems.MONITOR.get());
                         out.accept(ModItems.KEYBOARD.get());
-                        out.accept(ModItems.COMPACT_COMPUTER.get());
+                        for (var lp : ModItems.LAPTOPS) out.accept(lp.get());
                         out.accept(ModItems.ROUTER.get());
                         out.accept(ModItems.PRINTER.get());
                         out.accept(ModItems.CHAIR.get());

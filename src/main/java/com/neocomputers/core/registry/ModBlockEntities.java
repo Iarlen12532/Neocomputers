@@ -28,7 +28,8 @@ public final class ModBlockEntities {
 
     public static final Supplier<BlockEntityType<CompactComputerBlockEntity>> COMPACT_COMPUTER =
             BLOCK_ENTITIES.register("compact_computer", () ->
-                    BlockEntityType.Builder.of(CompactComputerBlockEntity::new, ModBlocks.COMPACT_COMPUTER.get()).build(null));
+                    BlockEntityType.Builder.of(CompactComputerBlockEntity::new,
+                            ModBlocks.LAPTOPS.stream().map(b -> (net.minecraft.world.level.block.Block) b.get()).toArray(net.minecraft.world.level.block.Block[]::new)).build(null));
 
     public static final Supplier<BlockEntityType<PrinterBlockEntity>> PRINTER =
             BLOCK_ENTITIES.register("printer", () ->

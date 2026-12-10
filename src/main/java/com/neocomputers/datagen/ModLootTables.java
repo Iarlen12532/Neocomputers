@@ -28,7 +28,7 @@ public final class ModLootTables {
             dropSelf(ModBlocks.COMPUTER_CASE.get());
             dropSelf(ModBlocks.MONITOR.get());
             dropSelf(ModBlocks.KEYBOARD.get());
-            dropSelf(ModBlocks.COMPACT_COMPUTER.get());
+            for (var lp : ModBlocks.LAPTOPS) dropSelf(lp.get());
             dropSelf(ModBlocks.ROUTER.get());
             dropSelf(ModBlocks.PRINTER.get());
             dropSelf(ModBlocks.CHAIR.get());

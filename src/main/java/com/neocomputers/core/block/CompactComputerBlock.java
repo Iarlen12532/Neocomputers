@@ -3,6 +3,10 @@ package com.neocomputers.core.block;
 import com.mojang.serialization.MapCodec;
 import com.neocomputers.client.ClientHooks;
 import com.neocomputers.core.blockentity.ComputerCaseBlockEntity;
+import com.neocomputers.core.menu.LaptopMenu;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.world.SimpleMenuProvider;
 import com.neocomputers.core.registry.ModBlockEntities;
 import com.neocomputers.devices.CompactComputerBlockEntity;
 import java.util.EnumMap;
@@ -32,16 +36,19 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 public class CompactComputerBlock extends BaseEntityBlock implements com.neocomputers.datacenter.GridBlock {
     public static final MapCodec<CompactComputerBlock> CODEC = simpleCodec(CompactComputerBlock::new);
     public static final DirectionProperty FACING = BlockStateProperties.HORIZONTAL_FACING;
-    private static final double[][] BOXES = {{1, 0, 1.5, 15, 1.9, 11.7}, {1, 1.4, 10.6, 15, 12, 15.4}};
-    private static final Map<Direction, VoxelShape> SHAPES = new EnumMap<>(Direction.class);
-    static {
-        for (Direction d : Direction.Plane.HORIZONTAL) SHAPES.put(d, ShapeUtil.build(d, BOXES));
-    }
+    private final LaptopModel model;
+    private final Map<Direction, VoxelShape> shapes = new EnumMap<>(Direction.class);
 
-    public CompactComputerBlock(Properties props) {
+    public CompactComputerBlock(Properties props) { this(props, LaptopModel.GAMING); }
+
+    public CompactComputerBlock(Properties props, LaptopModel model) {
         super(props);
+        this.model = model;
+        for (Direction d : Direction.Plane.HORIZONTAL) shapes.put(d, ShapeUtil.build(d, model.boxes));
         registerDefaultState(stateDefinition.any().setValue(FACING, Direction.NORTH));
     }
+
+    public LaptopModel model() { return model; }
 
     @Override protected MapCodec<? extends BaseEntityBlock> codec() { return CODEC; }
 
@@ -57,19 +64,43 @@ public class CompactComputerBlock extends BaseEntityBlock implements com.neocomp
 
     @Override
     protected VoxelShape getShape(BlockState s, BlockGetter l, BlockPos p, CollisionContext c) {
-        return SHAPES.get(s.getValue(FACING));
+        return shapes.get(s.getValue(FACING));
     }
 
     @Override
     public BlockEntity newBlockEntity(BlockPos pos, BlockState state) { return new CompactComputerBlockEntity(pos, state); }
 
+    /** Clique: liga (se tem processador) e abre a tela. Shift + clique: abre a parte interna para trocar o processador. */
     @Override
     protected InteractionResult useWithoutItem(BlockState state, Level level, BlockPos pos, Player player, BlockHitResult hit) {
+        if (player.isShiftKeyDown()) return openInterior(level, pos, player);
         if (!level.isClientSide && level.getBlockEntity(pos) instanceof ComputerCaseBlockEntity be) {
-            if (player.isShiftKeyDown()) be.powerOff(); else be.powerOn();
+            be.powerOn();
+            if (!be.isPowered()) player.displayClientMessage(
+                    Component.literal("Sem processador. Segure Shift e clique no notebook para abrir a parte interna."), true);
         }
-        if (level.isClientSide && !player.isShiftKeyDown()) ClientHooks.openScreenAt(pos);
+        if (level.isClientSide) ClientHooks.openScreenAt(pos);
         return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    /** Abre a interface do chip. Tambem chamado por ComponentItem (shift + clique com uma peca na mao). */
+    public static InteractionResult openInterior(Level level, BlockPos pos, Player player) {
+        if (!level.isClientSide && player instanceof ServerPlayer sp
+                && level.getBlockEntity(pos) instanceof CompactComputerBlockEntity be) {
+            sp.openMenu(new SimpleMenuProvider(
+                    (id, inv, p) -> new LaptopMenu(id, inv, pos, be.menuData(), be.inventory()),
+                    Component.literal(be.model().title)),
+                    buf -> buf.writeBlockPos(pos));
+        }
+        return InteractionResult.sidedSuccess(level.isClientSide);
+    }
+
+    @Override
+    protected void onRemove(BlockState state, Level level, BlockPos pos, BlockState newState, boolean moved) {
+        if (!state.is(newState.getBlock()) && level.getBlockEntity(pos) instanceof ComputerCaseBlockEntity be) {
+            be.dropContents(level, pos);
+        }
+        super.onRemove(state, level, pos, newState, moved);
     }
 
     @Override

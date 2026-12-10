@@ -1,0 +1,19 @@
+{
+ "variants": {
+  "facing=south": {
+   "model": "neocomputers:block/laptop_pro"
+  },
+  "facing=west": {
+   "model": "neocomputers:block/laptop_pro",
+   "y": 90
+  },
+  "facing=north": {
+   "model": "neocomputers:block/laptop_pro",
+   "y": 180
+  },
+  "facing=east": {
+   "model": "neocomputers:block/laptop_pro",
+   "y": 270
+  }
+ }
+}

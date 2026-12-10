@@ -1,6 +1,7 @@
 package com.neocomputers.core.registry;
 
 import com.neocomputers.NeoComputers;
+import com.neocomputers.core.block.LaptopModel;
 import com.neocomputers.core.item.ComponentItem;
 import com.neocomputers.core.item.ServerBoardItem;
 import com.neocomputers.core.item.ComponentItem.Kind;
@@ -18,6 +19,15 @@ public final class ModItems {
     public static final DeferredItem<BlockItem> MONITOR = ITEMS.registerSimpleBlockItem("monitor", ModBlocks.MONITOR);
     public static final DeferredItem<BlockItem> KEYBOARD = ITEMS.registerSimpleBlockItem("keyboard", ModBlocks.KEYBOARD);
     public static final DeferredItem<BlockItem> COMPACT_COMPUTER = ITEMS.registerSimpleBlockItem("compact_computer", ModBlocks.COMPACT_COMPUTER);
+    /** Itens de todos os notebooks, na ordem de LaptopModel. */
+    public static final java.util.List<DeferredItem<BlockItem>> LAPTOPS = new java.util.ArrayList<>();
+    static {
+        LaptopModel[] ms = LaptopModel.values();
+        for (int i = 0; i < ms.length; i++) {
+            LAPTOPS.add(ms[i] == LaptopModel.GAMING ? COMPACT_COMPUTER
+                    : ITEMS.registerSimpleBlockItem(ms[i].blockId, ModBlocks.LAPTOPS.get(i)));
+        }
+    }
     public static final DeferredItem<BlockItem> ROUTER = ITEMS.registerSimpleBlockItem("router", ModBlocks.ROUTER);
     public static final DeferredItem<BlockItem> PRINTER = ITEMS.registerSimpleBlockItem("printer", ModBlocks.PRINTER);
     public static final DeferredItem<BlockItem> CHAIR = ITEMS.registerSimpleBlockItem("chair", ModBlocks.CHAIR);

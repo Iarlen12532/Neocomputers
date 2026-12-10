@@ -9,7 +9,7 @@
   (Relogio, GPS, Clima, Cobra, Calculadora, Notas, Terminal na Loja). **Chip SIM**: com o chip na outra mao, clique direito no celular.
   **Sinal**: celular = chip + Antena de Celular num ponto alto (Y minimo e ceu aberto, alcance cresce com a altura); Wi-Fi = perto de um Roteador.
 - **Sistema proprio e apps proprios**: veja docs/CELULAR.md.
-- Notebook gamer, impressora de 2 blocos, cadeira gamer, roteador e antena novos. Regenerar assets: `python3 tools/gen_textures.py && python3 tools/gen_models.py && python3 tools/gen_phone_icons.py`.
+- Notebook gamer, impressora de 2 blocos, cadeira gamer, roteador e antena novos. Regenerar assets: `python3 tools/gen_textures.py && python3 tools/gen_models.py && python3 tools/gen_laptops.py && python3 tools/gen_phone_model.py && python3 tools/gen_phone_icons.py`.
  (NeoForge 1.21.1, Java 21)
 
 Fase 4: pecas no gabinete (CPU, RAM, GPU, EEPROM), computador compacto, roteador, impressora e cadeira.
@@ -21,7 +21,7 @@ Clique direito no gabinete: botao redondo de ligar (como no OC). Clique no monit
 - Sem GPU nao ha imagem; sem EEPROM/CPU/RAM o gabinete nao liga (a interface mostra o que falta).
 
 ## Dispositivos
-- **Computador compacto**: ja vem com tudo (CPU T2, 512 KB, GPU T2) e tela propria. Clique = liga e abre a tela; agachado + clique = desliga.
+- **Notebooks** (7 modelos: Gamer, Pro, Ultrabook, Executivo, Nuvem, Retro, Basico): memoria, placa de video e tela fixas por modelo. O **processador e removivel**: segure Shift e clique no notebook (com a mao vazia ou com uma peca na mao) para abrir a parte interna, onde fica o slot do chip e o botao de ligar. Sem processador o notebook nao liga. Clique normal = liga e abre a tela. Regenerar modelos/texturas: `python3 tools/gen_laptops.py` (fonte em `tools/laptop_models/`).
 - **Roteador**: computadores encostados nele (ou em roteadores ligados a ele) ganham `component.modem`.
   Reinicie o computador depois de ligar/mover roteadores.
 - **Impressora**: clique com papel recarrega, clique vazio pega as paginas. Encostada no gabinete vira `component.printer`.

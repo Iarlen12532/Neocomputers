@@ -18,6 +18,8 @@ public final class NCNetwork {
         PayloadRegistrar r = event.registrar("1");
         r.playToClient(FramePayload.TYPE, FramePayload.CODEC, ClientPayloadHandler::onFrame);
         r.playToServer(InputPayload.TYPE, InputPayload.CODEC, NCNetwork::onInput);
+        r.playToClient(PhotoRequestPayload.TYPE, PhotoRequestPayload.CODEC, ClientPayloadHandler::onPhotoRequest);
+        r.playToServer(PhotoPayload.TYPE, PhotoPayload.CODEC, NCNetwork::onPhoto);
     }
 
     private static void onInput(InputPayload p, IPayloadContext ctx) {
@@ -35,6 +37,10 @@ public final class NCNetwork {
             case 1 -> be.pushSignal("touch", addr, p.a(), p.b(), p.c(), name);
             default -> { }
         }
+    }
+
+    private static void onPhoto(PhotoPayload p, IPayloadContext ctx) {
+        if (ctx.player() instanceof ServerPlayer sp) com.neocomputers.phone.PhoneManager.onPhoto(sp, p.data());
     }
 
     private NCNetwork() {}

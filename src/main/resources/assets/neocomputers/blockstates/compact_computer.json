@@ -1,17 +1,17 @@
 {
  "variants": {
-  "facing=north": {
+  "facing=south": {
    "model": "neocomputers:block/compact_computer"
   },
-  "facing=east": {
+  "facing=west": {
    "model": "neocomputers:block/compact_computer",
    "y": 90
   },
-  "facing=south": {
+  "facing=north": {
    "model": "neocomputers:block/compact_computer",
    "y": 180
   },
-  "facing=west": {
+  "facing=east": {
    "model": "neocomputers:block/compact_computer",
    "y": 270
   }

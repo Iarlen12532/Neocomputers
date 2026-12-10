@@ -3,6 +3,7 @@ package com.neocomputers.core.registry;
 import com.neocomputers.NeoComputers;
 import com.neocomputers.core.block.ChairBlock;
 import com.neocomputers.core.block.CompactComputerBlock;
+import com.neocomputers.core.block.LaptopModel;
 import com.neocomputers.core.block.ComputerCaseBlock;
 import com.neocomputers.core.block.KeyboardBlock;
 import com.neocomputers.core.block.MonitorBlock;
@@ -20,6 +21,15 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 public final class ModBlocks {
     public static final DeferredRegister.Blocks BLOCKS = DeferredRegister.createBlocks(NeoComputers.MOD_ID);
 
+    /** Todos os notebooks (na ordem de LaptopModel); preenchido por laptop(). */
+    public static final java.util.List<DeferredBlock<CompactComputerBlock>> LAPTOPS = new java.util.ArrayList<>();
+
+    private static DeferredBlock<CompactComputerBlock> laptop(LaptopModel m) {
+        DeferredBlock<CompactComputerBlock> b = BLOCKS.register(m.blockId, () -> new CompactComputerBlock(machine().noOcclusion(), m));
+        LAPTOPS.add(b);
+        return b;
+    }
+
     private static BlockBehaviour.Properties machine() {
         return BlockBehaviour.Properties.of().strength(2.0f, 6.0f).sound(SoundType.METAL);
     }
@@ -33,8 +43,13 @@ public final class ModBlocks {
                     BlockBehaviour.Properties.of().strength(0.5f).sound(SoundType.METAL).noOcclusion()));
 
     // Fase 4
-    public static final DeferredBlock<CompactComputerBlock> COMPACT_COMPUTER =
-            BLOCKS.register("compact_computer", () -> new CompactComputerBlock(machine().noOcclusion()));
+    public static final DeferredBlock<CompactComputerBlock> COMPACT_COMPUTER = laptop(LaptopModel.GAMING);   // notebook gamer (id antigo)
+    public static final DeferredBlock<CompactComputerBlock> LAPTOP_PRO = laptop(LaptopModel.PRO);
+    public static final DeferredBlock<CompactComputerBlock> LAPTOP_ULTRA = laptop(LaptopModel.ULTRA);
+    public static final DeferredBlock<CompactComputerBlock> LAPTOP_BUSINESS = laptop(LaptopModel.BUSINESS);
+    public static final DeferredBlock<CompactComputerBlock> LAPTOP_CLOUD = laptop(LaptopModel.CLOUD);
+    public static final DeferredBlock<CompactComputerBlock> LAPTOP_RETRO = laptop(LaptopModel.RETRO);
+    public static final DeferredBlock<CompactComputerBlock> LAPTOP_BASIC = laptop(LaptopModel.BASIC);
     public static final DeferredBlock<RouterBlock> ROUTER =
             BLOCKS.register("router", () -> new RouterBlock(machine().noOcclusion()));
     public static final DeferredBlock<PrinterBlock> PRINTER =

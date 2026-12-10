@@ -230,5 +230,5 @@ def phone():
 
 
 if __name__ == "__main__":
-    laptop(); printer(); router(); chair(); antenna(); boards(); phone()
+    printer(); router(); chair(); antenna(); boards(); phone()
     print("texturas ok")

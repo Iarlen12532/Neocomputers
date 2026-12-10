@@ -23,6 +23,12 @@ public class ModLangProvider extends LanguageProvider {
         add(ModBlocks.MONITOR.get(), "Monitor");
         add(ModBlocks.KEYBOARD.get(), t("Keyboard", "Teclado"));
         add(ModBlocks.COMPACT_COMPUTER.get(), t("Gaming Laptop", "Notebook Gamer"));
+        add(ModBlocks.LAPTOP_PRO.get(), t("Pro Laptop", "Notebook Pro"));
+        add(ModBlocks.LAPTOP_ULTRA.get(), "Ultrabook");
+        add(ModBlocks.LAPTOP_BUSINESS.get(), t("Business Laptop", "Notebook Executivo"));
+        add(ModBlocks.LAPTOP_CLOUD.get(), t("Cloud Laptop", "Notebook Nuvem"));
+        add(ModBlocks.LAPTOP_RETRO.get(), t("Retro Laptop", "Notebook Retro"));
+        add(ModBlocks.LAPTOP_BASIC.get(), t("Basic Laptop", "Notebook Basico"));
         add(ModBlocks.ROUTER.get(), t("Wi-Fi Router", "Roteador Wi-Fi"));
         add(ModBlocks.PRINTER.get(), t("Office Printer", "Impressora Multifuncional"));
         add(ModBlocks.CHAIR.get(), t("Gaming Chair", "Cadeira Gamer"));
