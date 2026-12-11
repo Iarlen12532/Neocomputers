@@ -34,9 +34,17 @@ local function usub(s, i, j)
   if i > j then return "" end
   return table.concat(c, "", i, j)
 end
+local function utf8char(cp)
+  if cp < 128 then return string.char(cp) end
+  if cp < 2048 then return string.char(192 + math.floor(cp / 64), 128 + cp % 64) end
+  if cp < 65536 then return string.char(224 + math.floor(cp / 4096), 128 + math.floor(cp / 64) % 64, 128 + cp % 64) end
+  return string.char(240 + math.floor(cp / 262144), 128 + math.floor(cp / 4096) % 64, 128 + math.floor(cp / 64) % 64, 128 + cp % 64)
+end
+utf8 = utf8 or {char = function(...) local t = {} for i, v in ipairs({...}) do t[i] = utf8char(v) end return table.concat(t) end,
+  len = function(s) return ulen(s) end, charpattern = "[%z\1-\127\194-\244][\128-\191]*"}
 unicode = {
   len = ulen, sub = usub, upper = string.upper, lower = string.lower, reverse = function(s) return table.concat(uchars(s)):reverse() end,
-  char = function(...) local t = {} for i, v in ipairs({...}) do t[i] = v < 128 and string.char(v) or "?" end return table.concat(t) end,
+  char = function(...) local t = {} for i, v in ipairs({...}) do t[i] = utf8char(v) end return table.concat(t) end,
   isWide = function() return false end, charWidth = function() return 1 end, wlen = ulen,
   wtrunc = function(s, n) return usub(s, 1, n - 1) end,
 }
@@ -966,6 +974,22 @@ local function findProgram(name)
   return nil
 end
 
+-- mensagem de erro curta: tira o traceback, o "=" do nome e mostra a linha do codigo que falhou
+local function cleanError(msg)
+  msg = tostring(msg)
+  msg = msg:gsub("\n?stack traceback:.*$", ""):gsub("^=", "")
+  local file, ln, rest = msg:match("^(/[^:]+):(%d+):? (.*)$")
+  if file and fs.exists(file) then
+    local n = tonumber(ln)
+    local i = 0
+    for l in (fs.readAll(file) or ""):gmatch("([^\n]*)\n?") do
+      i = i + 1
+      if i == n then msg = msg .. NL .. "  linha " .. ln .. ": " .. text.trim(l):sub(1, 90) break end
+    end
+  end
+  return msg
+end
+
 local function runFile(path, args)
   local f, err = loadfile(path)
   if not f then return false, tostring(err) end
@@ -975,7 +999,7 @@ local function runFile(path, args)
     if res.exit == 0 or res.exit == true then return true end
     return false, "saiu com codigo " .. tostring(res.exit)
   end
-  return false, tostring(res)
+  return false, cleanError(res)
 end
 
 local function execute(args)
@@ -990,7 +1014,7 @@ local function execute(args)
     local ok, res, msg = pcall(builtins[name], rest)
     if not ok then
       if type(res) == "table" and res.exit ~= nil then return true end
-      out(tostring(res) .. NL, COLOR_ERR); return false
+      out(cleanError(res) .. NL, COLOR_ERR); return false
     end
     if res == false then if msg then out(msg .. NL, COLOR_ERR) end return false end
     return true
@@ -1087,7 +1111,7 @@ end
 function builtins.help()
   local lines = {
     "NeoShell - comandos:",
-    " ls [-l] [dir]   cd   pwd   cat f   mkdir d   rm [-r] x   cp a b   mv a b   echo txt [> f]",
+    " ls [-l] [dir]   cd   pwd   cat [-n] f   head [-n N] f   mkdir d   rm [-r] x   cp a b   mv a b   echo txt [> f]",
     " edit f          editor de texto (botoes na tela)      lua   console Lua",
     " wget [-f] url [arquivo]       baixa da internet       pastebin get|run codigo [arq]",
     " df  mounts      discos montados (mostra o UUID da pasta no mundo)",
@@ -1126,12 +1150,34 @@ function builtins.ls(a)
   if not fl.l then out(NL) end
 end
 function builtins.cat(a)
-  if #a == 0 then return false, "uso: cat arquivo" end
-  for _, f in ipairs(a) do
+  local fl, pos = flags(a)
+  if #pos == 0 then return false, "uso: cat [-n] arquivo" end
+  for _, f in ipairs(pos) do
     local s, err = fs.readAll(canonical(f))
     if not s then return false, "cat: " .. tostring(err) end
-    out(s)
-    if s:sub(-1) ~= NL then out(NL) end
+    if fl.n then
+      local i = 0
+      for l in (s .. NL):gmatch("([^\n]*)\n") do i = i + 1; out(string.format("%3d  %s" .. NL, i, l)) end
+    else
+      out(s)
+      if s:sub(-1) ~= NL then out(NL) end
+    end
+  end
+end
+function builtins.head(a)
+  local n, file = 15, nil
+  local i = 1
+  while i <= #a do
+    if a[i] == "-n" then n = tonumber(a[i + 1]) or n; i = i + 2 else file = a[i]; i = i + 1 end
+  end
+  if not file then return false, "uso: head [-n N] arquivo   (mostra as primeiras linhas, numeradas)" end
+  local s, err = fs.readAll(canonical(file))
+  if not s then return false, "head: " .. tostring(err) end
+  local k = 0
+  for l in (s .. NL):gmatch("([^\n]*)\n") do
+    k = k + 1
+    if k > n then break end
+    out(string.format("%3d  %s" .. NL, k, l))
   end
 end
 function builtins.mkdir(a)
@@ -1480,6 +1526,12 @@ function shellLib.parse(...)
 end
 function shellLib.getPath() return env.PATH end
 
+package.loaded.process = {info = function() return {path = "/bin/sh.lua", command = "sh", data = {}} end,
+  running = function() return true end, load = function(path, env) return loadfile(path, "t", env) end}
+package.loaded.sides = {bottom = 0, down = 0, negy = 0, top = 1, up = 1, posy = 1, back = 2, north = 2, negz = 2,
+  front = 3, south = 3, forward = 3, posz = 3, right = 4, west = 4, negx = 4, left = 5, east = 5, posx = 5}
+package.loaded.colors = {white = 0, orange = 1, magenta = 2, lightblue = 3, yellow = 4, lime = 5, pink = 6, gray = 7,
+  silver = 8, cyan = 9, purple = 10, blue = 11, brown = 12, green = 13, red = 14, black = 15}
 package.loaded.component = ocComponent
 package.loaded.computer = ocComputer
 package.loaded.filesystem = ocfs
@@ -1534,7 +1586,7 @@ local function main()
       history[#history + 1] = line
       if #history > 60 then table.remove(history, 1) end
       local ok, err = pcall(runLine, line)
-      if not ok then out(tostring(err) .. NL, COLOR_ERR) end
+      if not ok then out(cleanError(err) .. NL, COLOR_ERR) end
     end
   end
 end

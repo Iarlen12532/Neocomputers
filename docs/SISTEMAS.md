@@ -24,6 +24,15 @@
 - Boot automatico: crie `/init.lua` no disco. Para trocar o firmware inteiro: `flash arquivo.lua` (EEPROM aceita 4096 bytes)
   e `flash -r` volta ao NeoBIOS.
 
+## Diagnostico de erros
+Quando um programa falha, o shell mostra `arquivo:linha: erro` e o texto da linha. Para ver o inicio de um arquivo:
+`head -n 20 /tmp/arquivo.lua` ou `cat -n arquivo.lua`.
+
+## MineOS e OpenOS
+O README do MineOS diz que o instalador roda **em cima do OpenOS** (disquete do OpenOS + cartao de internet). Aqui nao ha OpenOS
+real: o NeoShell so emula parte da API. Se o instalador falhar, use `head -n 20 /tmp/pastebin_CODIGO.lua` e mande a linha que
+quebrou para eu completar a compatibilidade. Rodar o OpenOS de verdade (baixando os arquivos dele do GitHub) e a proxima etapa.
+
 ## Criando seu proprio sistema
 Escreva em Lua (no PC ou com `edit`), coloque em `/init.lua`. Dentro do jogo voce tem a API nativa
 (`component.gpu.text/fill/...`, `computer.pullSignal`, `component.proxy(addr)` para `filesystem`, `internet`, `eeprom`) e
