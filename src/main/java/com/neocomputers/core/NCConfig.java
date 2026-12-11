@@ -57,8 +57,8 @@ public final class NCConfig {
         b.push("screen");
         SCREEN_DEFAULT_WIDTH = b.comment("Resolucao inicial do monitor (pixels).").defineInRange("defaultWidth", 320, 16, 1024);
         SCREEN_DEFAULT_HEIGHT = b.defineInRange("defaultHeight", 200, 16, 1024);
-        SCREEN_MAX_WIDTH = b.comment("Resolucao maxima que o Lua pode pedir (largura*altura*3 deve caber em ~900 KB).")
-                .defineInRange("maxWidth", 640, 16, 1024);
+        SCREEN_MAX_WIDTH = b.comment("Resolucao maxima que o Lua pode pedir (frames muito grandes e incompressiveis sao descartados).")
+                .defineInRange("maxWidth", 960, 16, 1024);
         SCREEN_MAX_HEIGHT = b.defineInRange("maxHeight", 400, 16, 1024);
         b.pop();
         b.push("datacenter");

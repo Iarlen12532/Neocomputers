@@ -676,12 +676,12 @@ do
   local fakeKb = computer.address() and (computer.address():sub(1, 30) .. "kbd000") or "keyboard-oc"
   local function allComponents()
     local r = {}
-    for a, t in pairs(component.list()) do r[a] = t end
-    r["gpu-oc"] = "gpu"
+    for a, t in pairs(component.list()) do
+      if t ~= "gpu" then r[a] = t end              -- a GPU nativa (pixels) fica escondida: programas OC veem so a emulada
+    end
+    r[ocgpu.address] = "gpu"
     r[fakeScreen] = "screen"
     r[fakeKb] = "keyboard"
-    r["gpu-oc"] = nil
-    r[ocgpu.address] = "gpu"
     return r
   end
   local screenProxy = {address = fakeScreen, type = "screen", isOn = function() return true end, turnOn = function() return true end,

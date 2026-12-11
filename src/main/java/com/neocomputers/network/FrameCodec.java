@@ -7,6 +7,9 @@ import java.util.zip.Deflater;
 import java.util.zip.Inflater;
 
 public final class FrameCodec {
+    /** Pacote de servidor para cliente aceita ate 1 MiB; deixa folga. */
+    public static final int MAX_PACKET = 1_000_000;
+
     public static byte[] compress(ScreenBuffer.Snapshot s) {
         Deflater d = new Deflater(Deflater.BEST_SPEED);
         d.setInput(s.rgb());

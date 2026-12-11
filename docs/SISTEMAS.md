@@ -8,7 +8,7 @@
   (copiando para essa pasta) e eles aparecem dentro do jogo, e vice-versa. O disco carrega o proprio UUID, entao
   pode ser tirado de uma maquina e posto em outra.
 - Slots de disco: gabinete (2), servidor (1), notebook (1). **Todo notebook tem slot de CPU, de GPU e de disco.**
-- **Resolucao pela GPU**: a tela comeca no tamanho maximo da placa (T1 160x100, T2 320x200, T3 640x400). Placa melhor =
+- **Resolucao pela GPU**: a tela comeca no tamanho maximo da placa (T1 160x100, T2 320x200, T3 960x400 = 160x50 colunas). Placa melhor =
   mais pixels = texto menor. Notebook sem placa usa grafico integrado (T1).
 - `/tmp` (512 KB) existe em toda maquina e e apagado a cada boot.
 

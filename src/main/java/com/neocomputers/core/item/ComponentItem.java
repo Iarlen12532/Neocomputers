@@ -34,7 +34,8 @@ public class ComponentItem extends Item {
     /** Capacidade do disco em bytes: 1 = HD (4 MB), 2 = SSD (16 MB), 3 = SSD Pro (64 MB). */
     public static long storageBytes(int tier) { return switch (tier) { case 1 -> 4L << 20; case 2 -> 16L << 20; case 3 -> 64L << 20; default -> 0; }; }
     public static String storageName(int tier) { return tier == 1 ? "HD" : tier == 2 ? "SSD" : "SSD Pro"; }
-    public static int[] gpuMax(int tier) { return switch (tier) { case 1 -> new int[]{160, 100}; case 2 -> new int[]{320, 200}; case 3 -> new int[]{640, 400}; default -> new int[]{0, 0}; }; }
+    /** T3 = 960x400 = 160x50 celulas de texto (minimo exigido pelo instalador do MineOS). */
+    public static int[] gpuMax(int tier) { return switch (tier) { case 1 -> new int[]{160, 100}; case 2 -> new int[]{320, 200}; case 3 -> new int[]{960, 400}; default -> new int[]{0, 0}; }; }
 
     /** Shift + clique num notebook com uma peca na mao: abre a parte interna (o clique normal com item ignora o bloco). */
     @Override

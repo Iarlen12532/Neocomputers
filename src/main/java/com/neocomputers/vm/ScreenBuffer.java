@@ -11,7 +11,7 @@ public final class ScreenBuffer {
     private int w, h;
     private int[] px;
     private boolean dirty = true;
-    private int limW = 640, limH = 400;
+    private int limW = 960, limH = 400;
 
     public ScreenBuffer(int w, int h) { alloc(w, h); }
 

@@ -299,7 +299,9 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         if (near.isEmpty()) return;
         ScreenBuffer.Snapshot s = screen.snapshot();
         screen.clearDirty();
-        FramePayload payload = new FramePayload(getBlockPos(), s.w(), s.h(), FrameCodec.compress(s));
+        byte[] z = FrameCodec.compress(s);
+        if (z.length > FrameCodec.MAX_PACKET) return;      // imagem incompressivel demais: nao arrisca estourar o limite do pacote
+        FramePayload payload = new FramePayload(getBlockPos(), s.w(), s.h(), z);
         for (ServerPlayer p : near) PacketDistributor.sendToPlayer(p, payload);
     }
 
