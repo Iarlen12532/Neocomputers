@@ -51,6 +51,9 @@ public class ModLangProvider extends LanguageProvider {
         add(ModItems.GPU_2.get(), t("Graphics Card (Tier 2)", "Placa de Video (Tier 2)"));
         add(ModItems.GPU_3.get(), t("Graphics Card (Tier 3)", "Placa de Video (Tier 3)"));
         add(ModItems.EEPROM.get(), "EEPROM");
+        add(ModItems.HDD.get(), t("Hard Drive", "HD (disco rigido)"));
+        add(ModItems.SSD.get(), t("SSD", "SSD"));
+        add(ModItems.SSD_PRO.get(), t("SSD Pro", "SSD Pro"));
         add(ModItems.PRINTED_PAGE.get(), t("Printed Page", "Pagina Impressa"));
     }
 }

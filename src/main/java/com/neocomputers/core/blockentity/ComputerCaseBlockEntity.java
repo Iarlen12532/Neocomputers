@@ -15,6 +15,9 @@ import com.neocomputers.vm.LuaMachine;
 import com.neocomputers.vm.ScreenBuffer;
 import com.neocomputers.vm.components.EepromComponent;
 import com.neocomputers.vm.components.GpuComponent;
+import com.neocomputers.vm.components.InternetComponent;
+import com.neocomputers.storage.DiskStore;
+import com.neocomputers.storage.DiskVolume;
 import com.neocomputers.vm.components.ModemComponent;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
@@ -161,6 +164,8 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         m.addComponent(new EepromComponent(addr, eeprom));
         screen.configure(sp.maxW(), sp.maxH());
         if (sp.gpu()) m.addComponent(new GpuComponent(addr, screen));
+        addStorage(level, m, addr);
+        m.addComponent(new InternetComponent(addr));
         String net = routerNetwork(level);
         if (net != null) m.addComponent(new ModemComponent(m, addr, net, com.neocomputers.phone.PhoneManager.NET)); // roteador tambem liga a rede dos celulares
         for (Direction d : Direction.values()) {
@@ -177,6 +182,31 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         applyGrid(level, m, sp);
         screen.clear(0);
         m.start(eeprom.codeOrDefault(), level.getGameTime());
+    }
+
+    /** HD/SSD dos slots (cada um e uma pasta no mundo) + /tmp limpo a cada boot. */
+    private void addStorage(ServerLevel level, LuaMachine m, String addr) {
+        for (int slot : new int[] {CaseInventory.HD0, CaseInventory.HD1}) {
+            ItemStack st = inv.getStackInSlot(slot);
+            if (!(st.getItem() instanceof ComponentItem ci) || ci.kind() != ComponentItem.Kind.STORAGE) continue;
+            String id = st.get(ModDataComponents.DISK.get());
+            if (id == null || !DiskStore.validId(id)) {
+                id = java.util.UUID.randomUUID().toString();
+                st.set(ModDataComponents.DISK.get(), id);
+                setChanged();
+            }
+            try {
+                m.addComponent(new DiskVolume(id, DiskStore.disk(level.getServer(), id),
+                        ComponentItem.storageBytes(ci.tier()), ComponentItem.storageName(ci.tier())));
+            } catch (RuntimeException e) {
+                com.neocomputers.NeoComputers.LOGGER.warn("Disco {} indisponivel: {}", id, e.toString());
+            }
+        }
+        try {
+            m.addComponent(DiskVolume.tmp(addr, DiskStore.tmp(level.getServer(), addr), 512L << 10));
+        } catch (RuntimeException e) {
+            com.neocomputers.NeoComputers.LOGGER.warn("/tmp indisponivel: {}", e.toString());
+        }
     }
 
     private List<BlockPos> neighborPositions() {

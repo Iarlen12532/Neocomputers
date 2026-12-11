@@ -17,7 +17,8 @@ import net.minecraft.world.item.ItemStack;
 public class LaptopScreen extends AbstractContainerScreen<LaptopMenu> {
     private static final ResourceLocation BG = tex("background");
     private static final ResourceLocation SLOT = tex("slot");
-    private static final ResourceLocation ICON_CPU = tex("icon_cpu");
+    private static final ResourceLocation[] ICONS = {tex("icon_cpu"), tex("icon_gpu"), tex("icon_disk")};
+    private static final String[] NAMES = {"CPU", "GPU", "Disco"};
     private PowerButton power;
 
     private static ResourceLocation tex(String n) {
@@ -54,24 +55,28 @@ public class LaptopScreen extends AbstractContainerScreen<LaptopMenu> {
     @Override
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight);
-        int x = leftPos + LaptopMenu.CPU_X - 1, y = topPos + LaptopMenu.CPU_Y - 1;
-        g.blit(SLOT, x, y, 0f, 0f, 18, 18, 18, 18);
-        if (menu.slots.get(0).getItem().isEmpty()) g.blit(ICON_CPU, x + 1, y + 1, 0f, 0f, 16, 16, 16, 16);
+        for (int i = 0; i < LaptopMenu.PARTS; i++) {
+            int x = leftPos + LaptopMenu.PART_X[i] - 1, y = topPos + LaptopMenu.PART_Y - 1;
+            g.blit(SLOT, x, y, 0f, 0f, 18, 18, 18, 18);
+            if (menu.slots.get(i).getItem().isEmpty()) g.blit(ICONS[i], x + 1, y + 1, 0f, 0f, 16, 16, 16, 16);
+        }
     }
 
     @Override
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         LaptopModel m = model();
         g.drawString(font, title, 8, 5, 0x404040, false);
-        g.drawString(font, "Processador", 8, 22, 0x404040, false);
-        ItemStack cpu = menu.slots.get(0).getItem();
-        if (cpu.getItem() instanceof ComponentItem ci) {
-            g.drawString(font, "Tier " + ci.tier() + "  (x" + ComponentItem.cpuMultiplier(ci.tier()) + ")", 8, 54, 0x206020, false);
-        } else {
-            g.drawString(font, "Vazio: coloque um", 8, 50, 0xA02020, false);
-            g.drawString(font, "processador", 8, 60, 0xA02020, false);
-        }
-        g.drawString(font, m.memoryKb + " KB  " + m.maxW + "x" + m.maxH, 8, 72 - 0, 0x707070, false);
+        for (int i = 0; i < LaptopMenu.PARTS; i++) g.drawString(font, NAMES[i], LaptopMenu.PART_X[i], 22, 0x404040, false);
+        ItemStack cpu = menu.slots.get(0).getItem(), gpu = menu.slots.get(1).getItem(), disk = menu.slots.get(2).getItem();
+        int cpuT = cpu.getItem() instanceof ComponentItem c ? c.tier() : 0;
+        int gpuT = gpu.getItem() instanceof ComponentItem c ? c.tier() : 0;
+        int[] res = ComponentItem.gpuMax(Math.max(1, gpuT));
+        g.drawString(font, cpuT == 0 ? "Sem CPU" : "x" + ComponentItem.cpuMultiplier(cpuT), 8, 56, cpuT == 0 ? 0xA02020 : 0x206020, false);
+        g.drawString(font, (gpuT == 0 ? "Integrada " : "T" + gpuT + " ") + res[0] + "x" + res[1], 52, 56, 0x206020, false);
+        String d = disk.getItem() instanceof ComponentItem c && c.kind() == ComponentItem.Kind.STORAGE
+                ? ComponentItem.storageName(c.tier()) + " " + (ComponentItem.storageBytes(c.tier()) >> 20) + "MB" : "Sem disco";
+        g.drawString(font, d, 8, 68, 0x707070, false);
+        g.drawString(font, m.memoryKb + " KB de RAM", 80, 68, 0x707070, false);
         String st;
         int color = 0x404040;
         if (!menu.isOn() && menu.missingCpu()) { st = "Falta CPU"; color = 0xA02020; }

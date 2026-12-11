@@ -25,5 +25,11 @@ public final class ModDataComponents {
             DataComponentType.<PhoneData>builder()
                     .persistent(PhoneData.CODEC).networkSynchronized(PhoneData.STREAM_CODEC).build());
 
+    /** ID do disco (HD/SSD): os arquivos ficam em world/neocomputers/disks/ID. */
+    public static final Supplier<DataComponentType<String>> DISK = TYPES.register("disk", () ->
+            DataComponentType.<String>builder()
+                    .persistent(com.mojang.serialization.Codec.STRING)
+                    .networkSynchronized(net.minecraft.network.codec.ByteBufCodecs.STRING_UTF8).build());
+
     private ModDataComponents() {}
 }

@@ -41,9 +41,11 @@ public final class FrameTextures {
         NativeImage img = f.tex.getPixels();
         if (img == null) return;
         int i = 0;
+        boolean key = pos.equals(com.neocomputers.phone.PhoneManager.POS);   // celular: magenta puro = transparente (visor da camera)
         for (int y = 0; y < h; y++) {
             for (int x = 0; x < w; x++) {
                 int r = rgb[i++] & 0xFF, g = rgb[i++] & 0xFF, b = rgb[i++] & 0xFF;
+                if (key && r == 255 && g == 0 && b == 255) { img.setPixelRGBA(x, y, 0); continue; }
                 img.setPixelRGBA(x, y, 0xFF000000 | (b << 16) | (g << 8) | r); // ABGR
             }
         }

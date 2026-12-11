@@ -18,7 +18,7 @@ O codigo roda como a EEPROM de um computador, com `component.gpu` (tela 144x256,
 ## API `component.phone`
 `id() sim() signal()->celular,wifi internet() time() weather() pos()->x,y,z,yaw,dim hasPin() checkPin(s) setPin(atual,nova) lock() locked()`
 `send(id,texto)->ok,motivo inbox() clearInbox() contacts() addContact(nome,id) removeContact(id)`
-`takePhoto(selfie) photoCount() photo(i[,escala]) deletePhoto(i)` (camera: `takePhoto` fecha a tela por um instante, fotografa o que o jogador ve (selfie = camera frontal) e devolve o resultado no sinal `phone_photo`; `photo` retorna largura, altura e bytes RGB, prontos para `gpu.blit`; escala 2 = dobro, -2 = metade; maximo 8 fotos de 60x108).
+`preview(x, y, w, h, selfie)` / `preview(false)` (previa da camera: pinte o retangulo com 0xFF00FF, essa cor vira transparente e o jogo mostra a imagem ali), `takePhoto(selfie) photoCount() photo(i[,escala]) deletePhoto(i)` (camera: `takePhoto` fecha a tela por um instante, fotografa o que o jogador ve (selfie = camera frontal) e devolve o resultado no sinal `phone_photo`; `photo` retorna largura, altura e bytes RGB, prontos para `gpu.blit`; escala 2 = dobro, -2 = metade; maximo 8 fotos de 60x108).
 `get(chave) set(chave,valor) apps() appCode(nome) install(nome,codigo) uninstall(nome) installOS(codigo) resetOS() osInfo()`
 Com senha definida, o servidor bloqueia tudo (exceto id, sim, signal, internet, time, hasPin, checkPin, locked, osInfo) ate `checkPin` acertar.
 

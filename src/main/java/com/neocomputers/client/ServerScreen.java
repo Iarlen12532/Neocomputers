@@ -14,6 +14,7 @@ import net.minecraft.world.inventory.Slot;
 
 /** Interface do servidor: uma linha por placa empilhada; slots de chip aparecem so quando a placa libera o slot. */
 public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
+    private static final ResourceLocation ICON_DISK = ResourceLocation.fromNamespaceAndPath(NeoComputers.MOD_ID, "textures/gui/icon_disk.png");
     private static final ResourceLocation SLOT = tex("slot");
     private static final ResourceLocation BOARD = tex("icon_board");
     private static final ResourceLocation ICON_CPU = tex("icon_cpu"), ICON_MEM = tex("icon_memory"),
@@ -85,6 +86,8 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
                 icon = BOARD;
             } else if (s.index == ServerInventory.SIZE) {
                 icon = ICON_EEPROM;
+            } else if (s.index == ServerInventory.SIZE + 1) {
+                icon = ICON_DISK;
             }
             if (icon != null) g.blit(icon, sx + 1, sy + 1, 0f, 0f, 16, 16, 16, 16);
         }

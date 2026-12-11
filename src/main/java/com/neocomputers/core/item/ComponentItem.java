@@ -15,7 +15,7 @@ import net.minecraft.world.item.TooltipFlag;
 
 /** Pecas do computador: CPU, memoria, placa de video e EEPROM. */
 public class ComponentItem extends Item {
-    public enum Kind { CPU, MEMORY, GPU, EEPROM }
+    public enum Kind { CPU, MEMORY, GPU, EEPROM, STORAGE }
 
     private final Kind kind;
     private final int tier;
@@ -31,6 +31,9 @@ public class ComponentItem extends Item {
 
     public static double cpuMultiplier(int tier) { return switch (tier) { case 1 -> 1.0; case 2 -> 2.0; case 3 -> 4.0; default -> 0; }; }
     public static int memoryKb(int tier) { return switch (tier) { case 1 -> 256; case 2 -> 512; case 3 -> 1024; default -> 0; }; }
+    /** Capacidade do disco em bytes: 1 = HD (4 MB), 2 = SSD (16 MB), 3 = SSD Pro (64 MB). */
+    public static long storageBytes(int tier) { return switch (tier) { case 1 -> 4L << 20; case 2 -> 16L << 20; case 3 -> 64L << 20; default -> 0; }; }
+    public static String storageName(int tier) { return tier == 1 ? "HD" : tier == 2 ? "SSD" : "SSD Pro"; }
     public static int[] gpuMax(int tier) { return switch (tier) { case 1 -> new int[]{160, 100}; case 2 -> new int[]{320, 200}; case 3 -> new int[]{640, 400}; default -> new int[]{0, 0}; }; }
 
     /** Shift + clique num notebook com uma peca na mao: abre a parte interna (o clique normal com item ignora o bloco). */
@@ -50,6 +53,11 @@ public class ComponentItem extends Item {
             case CPU -> "Tier " + tier + "  -  instrucoes por tick: x" + cpuMultiplier(tier);
             case MEMORY -> "Tier " + tier + "  -  " + memoryKb(tier) + " KB";
             case GPU -> "Tier " + tier + "  -  resolucao maxima " + gpuMax(tier)[0] + "x" + gpuMax(tier)[1];
+            case STORAGE -> {
+                String id = stack.get(ModDataComponents.DISK.get());
+                yield storageName(tier) + "  -  " + (storageBytes(tier) >> 20) + " MB"
+                        + (id == null ? "  -  vazio" : "  -  disco " + id.substring(0, 8));
+            }
             case EEPROM -> {
                 EepromContent c = stack.get(ModDataComponents.EEPROM.get());
                 yield c == null ? "BIOS Lua padrao" : c.label();

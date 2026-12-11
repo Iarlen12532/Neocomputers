@@ -24,7 +24,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /** Interface do servidor: 4 placas empilhadas (uma por linha), chips por placa, EEPROM e botao de energia. */
 public class ServerMenu extends AbstractContainerMenu {
-    public static final int SERVER_SLOTS = ServerInventory.SIZE + 1;   // placas + chips + EEPROM
+    public static final int SERVER_SLOTS = ServerInventory.SIZE + 2;   // placas + chips + EEPROM + disco
     public static final int ROW_Y0 = 20, ROW_H = 22;
 
     private final BlockPos pos;
@@ -51,6 +51,7 @@ public class ServerMenu extends AbstractContainerMenu {
             }
         }
         addSlot(new SlotItemHandler(eeprom, CaseInventory.EEPROM, 152, ROW_Y0));
+        addSlot(new SlotItemHandler(eeprom, CaseInventory.HD0, 152, ROW_Y0 + ROW_H));
         for (int r = 0; r < 3; r++) {
             for (int c = 0; c < 9; c++) addSlot(new Slot(inv, 9 + r * 9 + c, 8 + c * 18, 132 + r * 18));
         }

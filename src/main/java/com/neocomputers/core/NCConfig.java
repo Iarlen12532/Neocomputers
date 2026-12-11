@@ -32,6 +32,10 @@ public final class NCConfig {
     public static final ModConfigSpec.DoubleValue ANTENNA_RANGE_PER_BLOCK;
     public static final ModConfigSpec.IntValue ANTENNA_MAX_RANGE;
     public static final ModConfigSpec.IntValue WIFI_RANGE;
+    public static final ModConfigSpec.BooleanValue INTERNET_ENABLED;
+    public static final ModConfigSpec.BooleanValue INTERNET_ALLOW_LOCAL;
+    public static final ModConfigSpec.IntValue INTERNET_MAX_BYTES;
+    public static final ModConfigSpec.IntValue INTERNET_TIMEOUT_SEC;
 
     static {
         var b = new ModConfigSpec.Builder();
@@ -87,6 +91,14 @@ public final class NCConfig {
         ANTENNA_MAX_RANGE = b.comment("Alcance maximo de uma antena (blocos).")
                 .defineInRange("antennaMaxRange", 400, 8, 8192);
         WIFI_RANGE = b.comment("Alcance do Wi-Fi do roteador (blocos).").defineInRange("wifiRange", 24, 2, 256);
+        b.pop();
+        b.push("internet");
+        INTERNET_ENABLED = b.comment("Placa de internet: permite o Lua dos computadores baixar paginas HTTP/HTTPS (wget, pastebin).")
+                .define("enabled", true);
+        INTERNET_ALLOW_LOCAL = b.comment("Permitir enderecos de rede local (127.0.0.1, 192.168.x.x...). Deixe false em servidor publico.")
+                .define("allowLocalNetwork", false);
+        INTERNET_MAX_BYTES = b.comment("Tamanho maximo de uma resposta, em bytes.").defineInRange("maxResponseBytes", 4 << 20, 1024, 64 << 20);
+        INTERNET_TIMEOUT_SEC = b.comment("Tempo maximo de uma requisicao, em segundos.").defineInRange("timeoutSeconds", 15, 2, 120);
         b.pop();
         SPEC = b.build();
     }

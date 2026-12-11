@@ -28,7 +28,8 @@ public final class ScreenBuffer {
     /** Define o limite da placa de video e volta para a resolucao padrao (limitada). */
     public synchronized void configure(int maxW, int maxH) {
         limW = maxW; limH = maxH;
-        alloc(Math.min(NCConfig.SCREEN_DEFAULT_WIDTH.get(), maxWidth()), Math.min(NCConfig.SCREEN_DEFAULT_HEIGHT.get(), maxHeight()));
+        // a resolucao inicial acompanha a placa de video: GPU melhor = mais pixels = texto menor
+        alloc(maxWidth(), maxHeight());
     }
 
     public synchronized boolean resize(int nw, int nh) {

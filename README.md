@@ -40,3 +40,7 @@ Clique direito no gabinete: botao redondo de ligar (como no OC). Clique no monit
 
 ## Limitacoes
 LuaJ = Lua 5.2. Limite de RAM nao aplicado. Servidor dedicado nao testado.
+
+## Fase 7
+Veja `docs/SISTEMAS.md`: HD/SSD (pasta real no mundo), GPU e disco em todo notebook, resolucao pela GPU, NeoBIOS + NeoShell
+(terminal Lua sem sistema pre-instalado, `wget`, `pastebin`, editor, `require` estilo OpenComputers) e previa ao vivo da camera do celular.

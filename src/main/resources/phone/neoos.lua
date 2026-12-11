@@ -241,16 +241,16 @@ end
 
 -- ---------- apps (cadastro) ----------
 local BUILTIN = {
-  {id = "msg", name = "Mensagens", icon = "msg"},
-  {id = "contacts", name = "Contatos", icon = "contacts"},
+  {id = "msg", name = "Mensagens", label = "Msgs", icon = "msg"},
+  {id = "contacts", name = "Contatos", label = "Contato", icon = "contacts"},
   {id = "camera", name = "Camera", icon = "camera"},
   {id = "gallery", name = "Fotos", icon = "gallery"},
   {id = "store", name = "Loja", icon = "store"},
   {id = "settings", name = "Config", icon = "settings"},
-  {id = "term", name = "Terminal", icon = "term", optional = true},
+  {id = "term", name = "Terminal", label = "Termnl", icon = "term", optional = true},
   {id = "calc", name = "Calc", icon = "calc", optional = true},
   {id = "notes", name = "Notas", icon = "notes", optional = true},
-  {id = "clock", name = "Relogio", icon = "clock", optional = true},
+  {id = "clock", name = "Relogio", label = "Relogio", icon = "clock", optional = true},
   {id = "gps", name = "GPS", icon = "gps", optional = true},
   {id = "weather", name = "Clima", icon = "weather", optional = true},
   {id = "snake", name = "Cobra", icon = "snake", optional = true},
@@ -413,7 +413,7 @@ function A.home.draw()
       local col, row = (i - 1) % 3, math.floor((i - 1) / 3)
       local x, y = 10 + col * 44, 58 + row * 52
       drawIcon(a.icon, x, y, 2)
-      local label = clip(a.name, 7)
+      local label = clip(a.label or a.name, 7)
       txt(x + math.floor((32 - #label * CW) / 2) + 1, y + 36, label, C.fg)
       if a.id == "msg" and S.unread > 0 then
         rbox(x + 22, y - 4, 14, 12, C.danger, 6)
@@ -651,16 +651,18 @@ local function bracket(x, y, dx, dy, c)                -- cantos do visor
 end
 function A.camera.draw()
   header(S.cam.selfie and "Camera frontal" or "Camera", homeBack)
-  rbox(4, 36, W - 8, 160, 0x05070C, 6)
+  -- visor: a cor magenta pura e transparente no quadro do celular; o jogo mostra a previa ao vivo ali
+  rbox(4, 36, W - 8, 160, 0xFF00FF, 6)
+  S.want = {x = 4, y = 36, w = W - 8, h = 160, selfie = S.cam.selfie}
   local c1 = C.fg
   bracket(12, 44, 1, 1, c1); bracket(W - 12, 44, -1, 1, c1)
   bracket(12, 188, 1, -1, c1); bracket(W - 12, 188, -1, -1, c1)
-  box(W / 2 - 5, 115, 11, 1, mix(c1, 0x000000, 0.4)); box(W / 2, 110, 1, 11, mix(c1, 0x000000, 0.4))
-  local hint = S.cam.selfie and "Selfie: o jogo mostra" or "Aponte o jogo para a cena"
-  center(70, hint, C.dim)
-  center(80, S.cam.selfie and "voce de frente" or "e toque no botao", C.dim)
+  box(W / 2 - 5, 115, 11, 1, c1); box(W / 2, 110, 1, 11, c1)
+  local hint = S.cam.selfie and "Selfie: arraste p/ mirar" or "Arraste p/ mirar"
+  txt(math.floor((W - #hint * CW) / 2) + 1, 176, hint, C.fg, 0x000000)
   local n = phone.photoCount()
-  center(172, n .. " de 8 fotos", C.dim)
+  local cnt = n .. "/8"
+  txt(W - 8 - #cnt * CW, 40, cnt, C.fg, 0x000000)
   -- controles
   button(8, 208, 40, 26, S.cam.selfie and "Tras." or "Frente", function() S.cam.selfie = not S.cam.selfie end, C.card2, C.fg)
   rbox(W / 2 - 15, 205, 30, 30, C.fg, 15)
@@ -1049,8 +1051,21 @@ local function chrome()
   end
 end
 
+local function syncPreview()
+  local w = S.want
+  local key = "off"
+  if w and not S.locked then key = w.x .. "," .. w.y .. "," .. w.w .. "," .. w.h .. "," .. tostring(w.selfie) end
+  if key ~= S.sentPrev then
+    S.sentPrev = key
+    pcall(function()
+      if key == "off" then phone.preview(false) else phone.preview(w.x, w.y, w.w, w.h, w.selfie) end
+    end)
+  end
+end
+
 local function redraw()
   S.hits = {}
+  S.want = nil
   local app
   if S.locked then app = A.lock else app = currentApp() end
   local okW = pcall(function()
@@ -1061,6 +1076,7 @@ local function redraw()
   if not ok then toast("Erro: " .. tostring(err)) end
   local okC, errC = pcall(chrome)
   if not okC then toast("Erro: " .. tostring(errC)) end
+  syncPreview()
 end
 
 -- abertura: logo do NeoOS com barra de progresso

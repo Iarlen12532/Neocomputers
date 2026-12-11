@@ -238,6 +238,15 @@ public final class LuaMachine {
             pushSignal(o);
             return LuaValue.NONE;
         }));
+        // compatibilidade com programas do OpenComputers
+        computer.set("tmpAddress", fn(a -> LuaValue.valueOf(com.neocomputers.storage.DiskVolume.tmpAddress(address))));
+        computer.set("freeMemory", fn(a -> LuaValue.valueOf(totalMemoryKb * 1024 * 0.75)));
+        computer.set("energy", fn(a -> LuaValue.valueOf(1000)));
+        computer.set("maxEnergy", fn(a -> LuaValue.valueOf(1000)));
+        computer.set("getArchitecture", fn(a -> LuaValue.valueOf("Lua 5.2")));
+        computer.set("beep", fn(a -> LuaValue.NONE));
+        computer.set("users", fn(a -> new LuaTable()));
+        computer.set("realTime", fn(a -> LuaValue.valueOf(System.currentTimeMillis() / 1000.0)));
         g.set("computer", computer);
     }
 

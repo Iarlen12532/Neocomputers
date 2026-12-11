@@ -36,6 +36,12 @@ public class PhoneScreen extends Screen {
             g.drawCenteredString(font, "Ligando...", width / 2, height / 2, 0xFFAAAAAA);
             return;
         }
+        if (ClientPreview.active()) {                      // previa da camera por tras do quadro (cor-chave transparente)
+            int px = rx + ClientPreview.x() * rw / PhoneSession.W, py = ry + ClientPreview.y() * rh / PhoneSession.H;
+            int pw = ClientPreview.w() * rw / PhoneSession.W, ph = ClientPreview.h() * rh / PhoneSession.H;
+            g.blit(ClientPreview.id(), px, py, pw, ph, 0f, 0f, ClientPreview.texW(), ClientPreview.texH(),
+                    ClientPreview.texW(), ClientPreview.texH());
+        }
         g.blit(f.id, rx, ry, rw, rh, 0f, 0f, f.w, f.h, f.w, f.h);
     }
 
@@ -73,8 +79,23 @@ public class PhoneScreen extends Screen {
         return super.mouseClicked(mx, my, button);
     }
 
+    /** Com a camera aberta, arrastar sobre o visor gira a visao do jogador (para mirar a foto). */
+    @Override
+    public boolean mouseDragged(double mx, double my, int button, double dx, double dy) {
+        if (ClientPreview.active() && net.minecraft.client.Minecraft.getInstance().player != null && rw > 0) {
+            int vx = rx + ClientPreview.x() * rw / PhoneSession.W, vy = ry + ClientPreview.y() * rh / PhoneSession.H;
+            int vw = ClientPreview.w() * rw / PhoneSession.W, vh = ClientPreview.h() * rh / PhoneSession.H;
+            if (mx >= vx && my >= vy && mx < vx + vw && my < vy + vh) {
+                net.minecraft.client.Minecraft.getInstance().player.turn(dx * 2.5, dy * 2.5);
+                return true;
+            }
+        }
+        return super.mouseDragged(mx, my, button, dx, dy);
+    }
+
     @Override
     public void removed() {
+        ClientPreview.stop();
         PacketDistributor.sendToServer(new InputPayload(PhoneManager.POS, 2, 0, 0, 0)); // avisa: tela fechada
         super.removed();
     }

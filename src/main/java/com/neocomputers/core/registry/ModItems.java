@@ -51,6 +51,9 @@ public final class ModItems {
     public static final DeferredItem<ComponentItem> GPU_2 = part("gpu_2", Kind.GPU, 2, 16);
     public static final DeferredItem<ComponentItem> GPU_3 = part("gpu_3", Kind.GPU, 3, 16);
     public static final DeferredItem<ComponentItem> EEPROM = part("eeprom", Kind.EEPROM, 0, 1);
+    public static final DeferredItem<ComponentItem> HDD = part("hdd", Kind.STORAGE, 1, 1);
+    public static final DeferredItem<ComponentItem> SSD = part("ssd", Kind.STORAGE, 2, 1);
+    public static final DeferredItem<ComponentItem> SSD_PRO = part("ssd_pro", Kind.STORAGE, 3, 1);
 
     public static final DeferredItem<ServerBoardItem> SERVER_BOARD_COMPUTE =
             ITEMS.registerItem("server_board_compute", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.COMPUTE));

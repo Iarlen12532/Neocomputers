@@ -13,5 +13,9 @@ public final class ClientPayloadHandler {
         ClientCamera.begin(p.selfie());
     }
 
+    public static void onPreview(com.neocomputers.network.PhonePreviewPayload p, IPayloadContext ctx) {
+        ClientPreview.set(p.on(), p.x(), p.y(), p.w(), p.h(), p.selfie());
+    }
+
     private ClientPayloadHandler() {}
 }

@@ -15,9 +15,13 @@ import net.minecraft.world.inventory.Slot;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.items.SlotItemHandler;
 
-/** Parte interna do notebook: um slot de processador, botao de ligar e o inventario do jogador. */
+/** Parte interna do notebook: processador, placa de video e disco (HD/SSD), botao de ligar e o inventario do jogador. */
 public class LaptopMenu extends AbstractContainerMenu {
-    public static final int CPU_X = 62, CPU_Y = 34;
+    /** Slots do notebook na ordem do menu: CPU, placa de video, disco. */
+    public static final int[] PART = {CaseInventory.CPU, CaseInventory.CARD0, CaseInventory.HD0};
+    public static final int[] PART_X = {26, 62, 98};
+    public static final int PART_Y = 34;
+    public static final int PARTS = 3;
 
     private final BlockPos pos;
     private final ContainerData data;
@@ -33,7 +37,7 @@ public class LaptopMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.data = data;
         addDataSlots(data);
-        addSlot(new SlotItemHandler(parts, CaseInventory.CPU, CPU_X, CPU_Y));   // slot 0 do menu = processador
+        for (int i = 0; i < PARTS; i++) addSlot(new SlotItemHandler(parts, PART[i], PART_X[i], PART_Y));
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
                 addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));
@@ -61,7 +65,7 @@ public class LaptopMenu extends AbstractContainerMenu {
         if (slot == null || !slot.hasItem()) return ItemStack.EMPTY;
         ItemStack st = slot.getItem();
         ItemStack copy = st.copy();
-        boolean ok = index == 0 ? moveItemStackTo(st, 1, slots.size(), true) : moveItemStackTo(st, 0, 1, false);
+        boolean ok = index < PARTS ? moveItemStackTo(st, PARTS, slots.size(), true) : moveItemStackTo(st, 0, PARTS, false);
         if (!ok) return ItemStack.EMPTY;
         if (st.isEmpty()) slot.setByPlayer(ItemStack.EMPTY); else slot.setChanged();
         return copy;

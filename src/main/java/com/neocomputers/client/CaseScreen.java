@@ -15,7 +15,7 @@ public class CaseScreen extends AbstractContainerScreen<CaseMenu> {
     private static final ResourceLocation BG = tex("background");
     private static final ResourceLocation SLOT = tex("slot");
     private static final ResourceLocation[] ICONS = {tex("icon_gpu"), tex("icon_gpu"), tex("icon_gpu"),
-            tex("icon_cpu"), tex("icon_memory"), tex("icon_memory"), tex("icon_eeprom")};
+            tex("icon_cpu"), tex("icon_memory"), tex("icon_memory"), tex("icon_eeprom"), tex("icon_disk"), tex("icon_disk")};
     private PowerButton power;
 
     private static ResourceLocation tex(String n) {

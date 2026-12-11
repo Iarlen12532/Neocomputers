@@ -34,7 +34,7 @@ public final class PhoneComponent implements Component {
                 "hasPin", "checkPin", "setPin", "lock", "locked",
                 "send", "inbox", "clearInbox", "contacts", "addContact", "removeContact",
                 "get", "set", "apps", "appCode", "install", "uninstall", "installOS", "resetOS", "osInfo",
-                "takePhoto", "photoCount", "photo", "deletePhoto");
+                "takePhoto", "photoCount", "photo", "deletePhoto", "preview");
     }
 
     private static LuaTable list(List<String> l) {
@@ -47,7 +47,7 @@ public final class PhoneComponent implements Component {
 
     @Override
     public Varargs invoke(String m, Varargs a) {
-        if (!s.unlocked && !OPEN.contains(m) && !(m.equals("get") && "wall".equals(a.optjstring(1, "")))) {
+        if (!s.unlocked && !OPEN.contains(m) && !(m.equals("get") && "wall".equals(a.optjstring(1, ""))) && !m.equals("preview")) {
             throw new LuaError("celular bloqueado");   // o papel de parede e a unica chave lida na tela de bloqueio
         }
         String id = s.id;
@@ -124,6 +124,12 @@ public final class PhoneComponent implements Component {
                 return bool(ok);
             }
             case "resetOS": s.store.setOs(id, ""); s.rebootRequested = true; return LuaValue.NONE;
+            case "preview": {                         // preview(x, y, w, h, selfie)  ou  preview(false)
+                if (a.arg1().isboolean() || a.arg1().isnil()) s.preview = null;
+                else s.preview = new int[] {a.checkint(1), a.checkint(2), a.checkint(3), a.checkint(4), a.optboolean(5, false) ? 1 : 0};
+                s.previewDirty = true;
+                return LuaValue.NONE;
+            }
             case "takePhoto": {                       // true = pedido enviado; a foto chega no sinal phone_photo
                 if (!s.screenOpen) return bool(false);
                 s.photoRequest = a.optboolean(1, false) ? 2 : 1;

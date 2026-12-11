@@ -18,7 +18,7 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 /** Interface do gabinete (estilo OpenComputers): slots de pecas + botao de ligar. */
 public class CaseMenu extends AbstractContainerMenu {
     /** Posicoes dos slots de peca (x, y), na ordem de CaseInventory. */
-    public static final int[][] PART_SLOTS = {{8, 16}, {8, 34}, {8, 52}, {44, 16}, {44, 34}, {44, 52}, {80, 16}};
+    public static final int[][] PART_SLOTS = {{8, 16}, {8, 34}, {8, 52}, {44, 16}, {44, 34}, {44, 52}, {80, 16}, {80, 34}, {80, 52}};
 
     private final BlockPos pos;
     private final ContainerData data;

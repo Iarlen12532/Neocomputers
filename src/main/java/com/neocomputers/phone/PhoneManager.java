@@ -3,6 +3,7 @@ package com.neocomputers.phone;
 import com.neocomputers.network.FrameCodec;
 import com.neocomputers.network.FramePayload;
 import com.neocomputers.network.InputPayload;
+import com.neocomputers.network.PhonePreviewPayload;
 import com.neocomputers.network.PhotoPayload;
 import com.neocomputers.network.PhotoRequestPayload;
 import java.io.IOException;
@@ -154,6 +155,12 @@ public final class PhoneManager {
             if (t % 20 == 0) { updateSignals(p, s, false); flush(s); }
             String note = s.notice;
             if (note != null) { s.notice = null; p.displayClientMessage(Component.literal("[Celular] " + note), false); }
+            if (s.screenOpen && (s.previewDirty || (t % 20 == 0 && s.preview != null))) {
+                s.previewDirty = false;
+                int[] pv = s.preview;
+                PacketDistributor.sendToPlayer(p, pv == null ? new PhonePreviewPayload(false, 0, 0, 0, 0, false)
+                        : new PhonePreviewPayload(true, pv[0], pv[1], pv[2], pv[3], pv[4] == 1));
+            }
             int pr = s.photoRequest;
             if (pr != 0) {
                 s.photoRequest = 0;

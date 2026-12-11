@@ -53,6 +53,9 @@ public class ModRecipes extends RecipeProvider {
         shaped(o, ModItems.PHONE.get(), 1, new String[]{"IGI", "RCR", "IMI"},
                 'I', iron, 'G', glass, 'R', red, 'C', ModItems.CPU_1.get(), 'M', ModItems.MEMORY_1.get());
 
+        shaped(o, ModItems.HDD.get(), 1, new String[]{"III", "IGI", "IRI"}, 'I', iron, 'G', nug, 'R', red);
+        shaped(o, ModItems.SSD.get(), 1, new String[]{"GRG", "IMI", "III"}, 'G', nug, 'R', red, 'I', iron, 'M', ModItems.MEMORY_1.get());
+        shaped(o, ModItems.SSD_PRO.get(), 1, new String[]{"DDD", "RSR", "III"}, 'D', dia, 'R', red, 'S', ModItems.SSD.get(), 'I', iron);
         shaped(o, ModItems.EEPROM.get(), 1, new String[]{" N ", "NRN", " N "}, 'N', nug, 'R', red);
         shaped(o, ModItems.CPU_1.get(), 1, new String[]{"NRN", "RIR", "NRN"}, 'N', nug, 'R', red, 'I', iron);
         shaped(o, ModItems.CPU_2.get(), 1, new String[]{"GGG", "GCG", "GGG"}, 'G', gold, 'C', ModItems.CPU_1.get());

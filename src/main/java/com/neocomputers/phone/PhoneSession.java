@@ -27,6 +27,8 @@ public final class PhoneSession {
     public volatile float yaw;
     public volatile String dimension = "";
     public volatile boolean rebootRequested;
+    public volatile int[] preview;                       // null = sem previa; senao {x, y, w, h, selfie}
+    public volatile boolean previewDirty;
     public volatile int photoRequest;                    // 0 = nenhum, 1 = camera traseira, 2 = selfie
     volatile String notice;                              // aviso a mostrar ao jogador (thread principal)
 

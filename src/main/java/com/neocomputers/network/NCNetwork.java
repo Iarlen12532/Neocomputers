@@ -18,6 +18,7 @@ public final class NCNetwork {
         PayloadRegistrar r = event.registrar("1");
         r.playToClient(FramePayload.TYPE, FramePayload.CODEC, ClientPayloadHandler::onFrame);
         r.playToServer(InputPayload.TYPE, InputPayload.CODEC, NCNetwork::onInput);
+        r.playToClient(PhonePreviewPayload.TYPE, PhonePreviewPayload.CODEC, ClientPayloadHandler::onPreview);
         r.playToClient(PhotoRequestPayload.TYPE, PhotoRequestPayload.CODEC, ClientPayloadHandler::onPhotoRequest);
         r.playToServer(PhotoPayload.TYPE, PhotoPayload.CODEC, NCNetwork::onPhoto);
     }
