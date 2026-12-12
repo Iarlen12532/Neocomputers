@@ -1154,7 +1154,7 @@ function builtins.help()
     " wget [-f] url [arquivo]       baixa da internet       pastebin get|run codigo [arq]",
     " df  mounts      discos montados (mostra o UUID da pasta no mundo)",
     " label [pasta] [novo]   format -y [pasta]   components   free   uptime   date",
-    " flash arq       grava arq na EEPROM     bootfs [uuid]    reboot   shutdown   clear",
+    " flash arq|-r|-d  grava / limpa / despeja a EEPROM     bootfs [uuid]    reboot   shutdown   clear",
     " run arq [args]  roda um programa Lua. Tambem: /caminho/programa  ou  nome (em /bin)",
     "Use && e ; para encadear, > e >> para redirecionar. Tab completa, setas do historico.",
     "Se existir /init.lua no disco de boot ele inicia sozinho (tecla no boot = pular).",
@@ -1310,7 +1310,15 @@ function builtins.flash(a)
   local e = eeprom()
   if not e then return false, "sem EEPROM" end
   if a[1] == "-r" then e.set(""); out("EEPROM restaurada (volta ao NeoBIOS padrao)." .. NL, COLOR_OK) return end
-  if not a[1] then return false, "uso: flash arquivo.lua   (ou flash -r)" end
+  if a[1] == "-d" then                                   -- despeja o firmware da EEPROM num arquivo
+    local dest = canonical(a[2] or "/tmp/eeprom.lua")
+    local code = e.get() or ""
+    local ok, err = fs.writeAll(dest, code)
+    if not ok then return false, tostring(err) end
+    out(string.format("firmware salvo em %s (%d bytes). Veja com: head -n 8 %s" .. NL, dest, #code, dest), COLOR_OK)
+    return
+  end
+  if not a[1] then return false, "uso: flash arquivo.lua | flash -r (limpa) | flash -d [arquivo] (despeja o firmware)" end
   local s, err = fs.readAll(canonical(a[1]))
   if not s then return false, tostring(err) end
   e.set(s)

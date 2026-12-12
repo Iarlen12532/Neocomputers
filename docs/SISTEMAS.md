@@ -26,7 +26,7 @@
 
 ## Recuperar uma EEPROM com firmware que nao inicia
 - Se o firmware da EEPROM quebrar nos primeiros ~10 segundos, a maquina **cai sozinha no NeoBIOS** (aviso no chat) e a
-  EEPROM nao e alterada. No shell, `flash -r` limpa a EEPROM.
+  EEPROM nao e alterada. No shell, `flash -r` limpa a EEPROM; `flash -d arquivo` despeja o firmware gravado num arquivo (para ler com `head`).
 - Se mesmo assim ficar travada (tela preta sem erro): coloque a EEPROM **sozinha na bancada de criacao** e pegue o
   resultado: volta uma EEPROM limpa (o NeoBIOS padrao volta a valer).
 - `component.list("tipo")()` agora funciona como no OpenComputers (a tabela tambem e um iterador), e existem
