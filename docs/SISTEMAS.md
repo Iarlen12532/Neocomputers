@@ -26,7 +26,7 @@
 
 ## Diagnostico de erros
 Quando um programa falha, o shell mostra `arquivo:linha: erro` e o texto da linha. Para ver o inicio de um arquivo:
-`head -n 20 /tmp/arquivo.lua` ou `cat -n arquivo.lua`.
+`head -n 20 /tmp/arquivo.lua`, `lines /tmp/arquivo.lua 60 80` (linhas de 60 a 80) ou `cat -n arquivo.lua`.
 
 ## MineOS e OpenOS
 O README do MineOS diz que o instalador roda **em cima do OpenOS** (disquete do OpenOS + cartao de internet). Aqui nao ha OpenOS

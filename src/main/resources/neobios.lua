@@ -689,10 +689,48 @@ do
     isPrecise = function() return false end, setPrecise = function() return false end, isTouchModeInverted = function() return false end,
     setTouchModeInverted = function() return false end}
   local kbProxy = {address = fakeKb, type = "keyboard"}
+  -- placa de internet no estilo OC: request() devolve um objeto com finishConnect/read/response/close
+  local function netProxy(addr)
+    local raw = component.proxy(addr)
+    if not raw then return nil end
+    local p = {address = addr, type = "internet", isHttpEnabled = raw.isHttpEnabled, isTcpEnabled = raw.isTcpEnabled}
+    function p.request(url, data, headers)
+      local h, why = raw.request(url, data, headers)
+      if not h then error(tostring(why), 2) end
+      local obj = {}
+      local failed
+      function obj.finishConnect()
+        local ok, done = pcall(raw.finishConnect, h)
+        if not ok then failed = (tostring(done):gsub("^.-: ", "")); return nil, failed end
+        return done
+      end
+      function obj.response()
+        local ok, code, msg, hdr = pcall(raw.response, h)
+        if not ok then return nil, tostring(code) end
+        return code, msg, hdr
+      end
+      function obj.read(a1, a2)
+        local n = type(a1) == "table" and a2 or a1
+        local deadline = computer.uptime() + 60
+        while true do
+          local ok, chunk = pcall(raw.read, h, n or 65536)
+          if not ok then return nil, (tostring(chunk):gsub("^.-: ", "")) end
+          if chunk == nil then return nil end                 -- fim
+          if chunk ~= "" then return chunk end
+          if computer.uptime() > deadline then return nil, "timeout" end
+          sleep(0.05)
+        end
+      end
+      function obj.close() pcall(raw.close, h) end
+      return setmetatable(obj, {__call = function() return obj.read(math.huge) end})
+    end
+    return p
+  end
   local function proxy(addr)
     if addr == ocgpu.address then return ocgpu end
     if addr == fakeScreen then return screenProxy end
     if addr == fakeKb then return kbProxy end
+    if component.type(addr) == "internet" then return netProxy(addr) end
     local p = component.proxy(addr)
     return p
   end
@@ -1111,7 +1149,7 @@ end
 function builtins.help()
   local lines = {
     "NeoShell - comandos:",
-    " ls [-l] [dir]   cd   pwd   cat [-n] f   head [-n N] f   mkdir d   rm [-r] x   cp a b   mv a b   echo txt [> f]",
+    " ls [-l] [dir]   cd   pwd   cat [-n] f   head [-n N] f   lines f de ate   mkdir d   rm [-r] x   cp a b   mv a b   echo txt [> f]",
     " edit f          editor de texto (botoes na tela)      lua   console Lua",
     " wget [-f] url [arquivo]       baixa da internet       pastebin get|run codigo [arq]",
     " df  mounts      discos montados (mostra o UUID da pasta no mundo)",
@@ -1162,6 +1200,19 @@ function builtins.cat(a)
       out(s)
       if s:sub(-1) ~= NL then out(NL) end
     end
+  end
+end
+function builtins.lines(a)
+  local file, from, to = a[1], tonumber(a[2]), tonumber(a[3])
+  if not (file and from) then return false, "uso: lines arquivo de [ate]   (ex.: lines /tmp/x.lua 60 80)" end
+  to = to or from + 14
+  local s, err = fs.readAll(canonical(file))
+  if not s then return false, "lines: " .. tostring(err) end
+  local k = 0
+  for l in (s .. NL):gmatch("([^\n]*)\n") do
+    k = k + 1
+    if k >= from and k <= to then out(string.format("%3d  %s" .. NL, k, l)) end
+    if k > to then break end
   end
 end
 function builtins.head(a)
