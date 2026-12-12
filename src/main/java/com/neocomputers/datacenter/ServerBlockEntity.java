@@ -57,6 +57,9 @@ public class ServerBlockEntity extends ComputerCaseBlockEntity {
     }
 
     public ServerInventory parts() { return parts; }
+
+    @Override
+    protected java.util.List<net.minecraft.world.item.ItemStack> extraDisks() { return parts.storageStacks(); }
     public IEnergyStorage energyStorage() { return battery; }
     public int[] boardKinds() { return kinds; }
     public boolean isOn() { return on; }

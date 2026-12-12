@@ -4,7 +4,6 @@ import com.mojang.blaze3d.vertex.PoseStack;
 import com.mojang.blaze3d.vertex.VertexConsumer;
 import com.mojang.math.Axis;
 import com.neocomputers.core.block.MonitorBlock;
-import com.neocomputers.core.blockentity.ComputerCaseBlockEntity;
 import com.neocomputers.core.blockentity.MonitorBlockEntity;
 import net.minecraft.client.renderer.LightTexture;
 import net.minecraft.client.renderer.MultiBufferSource;
@@ -24,14 +23,9 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> 
     public void render(MonitorBlockEntity be, float pt, PoseStack ps, MultiBufferSource buf, int light, int overlay) {
         Level level = be.getLevel();
         if (level == null) return;
-        FrameTextures.Frame frame = null;
-        for (Direction d : Direction.values()) {
-            BlockPos p = be.getBlockPos().relative(d);
-            if (level.getBlockEntity(p) instanceof ComputerCaseBlockEntity) {
-                frame = FrameTextures.get(p);
-                if (frame != null) break;
-            }
-        }
+        MonitorGroup grp = MonitorGroup.of(level, be.getBlockPos());
+        BlockPos casePos = grp.findCase(level);
+        FrameTextures.Frame frame = casePos == null ? null : FrameTextures.get(casePos);
         if (frame == null) return;
 
         Direction facing = be.getBlockState().getValue(MonitorBlock.FACING);
@@ -40,12 +34,18 @@ public class MonitorRenderer implements BlockEntityRenderer<MonitorBlockEntity> 
         ps.mulPose(Axis.YP.rotationDegrees(180f - facing.toYRot())); // frente = norte
         Matrix4f m = ps.last().pose();
         VertexConsumer vc = buf.getBuffer(RenderType.text(frame.id));
-        float a = 0.375f, z = -0.5015f;
+        float z = -0.5015f;
         int full = LightTexture.FULL_BRIGHT;
-        vc.addVertex(m, a, -a, z).setColor(255, 255, 255, 255).setUv(0f, 1f).setLight(full);
-        vc.addVertex(m, -a, -a, z).setColor(255, 255, 255, 255).setUv(1f, 1f).setLight(full);
-        vc.addVertex(m, -a, a, z).setColor(255, 255, 255, 255).setUv(1f, 0f).setLight(full);
-        vc.addVertex(m, a, a, z).setColor(255, 255, 255, 255).setUv(0f, 0f).setLight(full);
+        // area da tela deste bloco: nas bordas de dentro do grupo a moldura some, para a imagem continuar no bloco vizinho
+        float l = grp.hasLeft() ? -0.5f : -0.375f, r = grp.hasRight() ? 0.5f : 0.375f;
+        float b = grp.hasDown() ? -0.5f : -0.375f, t = grp.hasUp() ? 0.5f : 0.375f;
+        float tw = grp.w() - 0.25f, th = grp.h() - 0.25f;
+        float u0 = (grp.i() + 0.5f + l - 0.125f) / tw, u1 = (grp.i() + 0.5f + r - 0.125f) / tw;
+        float vBot = (grp.h() - (grp.j() + 0.5f + b) - 0.125f) / th, vTop = (grp.h() - (grp.j() + 0.5f + t) - 0.125f) / th;
+        vc.addVertex(m, -l, b, z).setColor(255, 255, 255, 255).setUv(u0, vBot).setLight(full);
+        vc.addVertex(m, -r, b, z).setColor(255, 255, 255, 255).setUv(u1, vBot).setLight(full);
+        vc.addVertex(m, -r, t, z).setColor(255, 255, 255, 255).setUv(u1, vTop).setLight(full);
+        vc.addVertex(m, -l, t, z).setColor(255, 255, 255, 255).setUv(u0, vTop).setLight(full);
         ps.popPose();
     }
 }

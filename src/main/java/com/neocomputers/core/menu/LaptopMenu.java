@@ -17,11 +17,11 @@ import net.neoforged.neoforge.items.SlotItemHandler;
 
 /** Parte interna do notebook: processador, placa de video e disco (HD/SSD), botao de ligar e o inventario do jogador. */
 public class LaptopMenu extends AbstractContainerMenu {
-    /** Slots do notebook na ordem do menu: CPU, placa de video, disco. */
-    public static final int[] PART = {CaseInventory.CPU, CaseInventory.CARD0, CaseInventory.HD0};
-    public static final int[] PART_X = {26, 62, 98};
-    public static final int PART_Y = 34;
-    public static final int PARTS = 3;
+    /** Slots do notebook na ordem do menu: CPU, placa de video, disco, 2 pentes de memoria. */
+    public static final int[] PART = {CaseInventory.CPU, CaseInventory.CARD0, CaseInventory.HD0, CaseInventory.MEM0, CaseInventory.MEM1};
+    public static final int[] PART_X = {26, 62, 98, 26, 62};
+    public static final int[] PART_Y = {32, 32, 32, 58, 58};
+    public static final int PARTS = 5;
 
     private final BlockPos pos;
     private final ContainerData data;
@@ -37,7 +37,7 @@ public class LaptopMenu extends AbstractContainerMenu {
         this.pos = pos;
         this.data = data;
         addDataSlots(data);
-        for (int i = 0; i < PARTS; i++) addSlot(new SlotItemHandler(parts, PART[i], PART_X[i], PART_Y));
+        for (int i = 0; i < PARTS; i++) addSlot(new SlotItemHandler(parts, PART[i], PART_X[i], PART_Y[i]));
         for (int r = 0; r < 3; r++)
             for (int c = 0; c < 9; c++)
                 addSlot(new Slot(inv, c + r * 9 + 9, 8 + c * 18, 84 + r * 18));

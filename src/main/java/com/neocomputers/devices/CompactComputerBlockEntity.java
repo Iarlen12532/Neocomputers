@@ -28,7 +28,7 @@ public class CompactComputerBlockEntity extends ComputerCaseBlockEntity {
     protected Spec spec() {
         LaptopModel m = model();
         int[] res = ComponentItem.gpuMax(Math.max(1, inv.gpuTier()));      // sem placa: grafico integrado (tier 1)
-        return new Spec(ComponentItem.cpuMultiplier(Math.max(1, inv.cpuTier())), m.memoryKb, res[0], res[1], true);
+        return new Spec(ComponentItem.cpuMultiplier(Math.max(1, inv.cpuTier())), m.memoryKb + inv.memoryKb(), res[0], res[1], true);
     }
 
     @Override protected boolean usesEepromItem() { return false; }

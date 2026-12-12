@@ -34,7 +34,7 @@ public final class ModCreativeTabs {
                         out.accept(ModItems.MEMORY_1.get()); out.accept(ModItems.MEMORY_2.get()); out.accept(ModItems.MEMORY_3.get());
                         out.accept(ModItems.GPU_1.get()); out.accept(ModItems.GPU_2.get()); out.accept(ModItems.GPU_3.get());
                         out.accept(ModItems.EEPROM.get());
-                        out.accept(ModItems.HDD.get()); out.accept(ModItems.SSD.get()); out.accept(ModItems.SSD_PRO.get());
+                        out.accept(ModItems.SERVER_BOARD_STORAGE.get()); out.accept(ModItems.HDD.get()); out.accept(ModItems.SSD.get()); out.accept(ModItems.SSD_PRO.get());
                         out.accept(ModItems.SERVER_BOARD_COMPUTE.get());
                         out.accept(ModItems.SERVER_BOARD_GRAPHICS.get());
                         out.accept(ModItems.SERVER_BOARD_LINK.get());

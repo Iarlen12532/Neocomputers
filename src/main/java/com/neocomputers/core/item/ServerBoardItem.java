@@ -15,7 +15,9 @@ public class ServerBoardItem extends Item {
         /** 1 placa de video. */
         GRAPHICS("Placa Grafica: 1 placa de video"),
         /** Sem chips: liga este servidor a outros servidores (por encosto ou cabo de dados). */
-        LINK("Placa de Enlace: liga este servidor a outros servidores");
+        LINK("Placa de Enlace: liga este servidor a outros servidores"),
+        /** 4 slots de HD/SSD (aparecem no sistema de arquivos do servidor). */
+        STORAGE("Placa de Armazenamento: 4 slots de HD/SSD");
 
         public final String help;
         Kind(String help) { this.help = help; }

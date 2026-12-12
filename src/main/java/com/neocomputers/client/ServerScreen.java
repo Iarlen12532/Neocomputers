@@ -52,6 +52,7 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
             case COMPUTE -> "Computacao";
             case GRAPHICS -> "Grafica";
             case LINK -> "Enlace";
+            case STORAGE -> "Armazenamento";
         };
     }
 
@@ -81,7 +82,8 @@ public class ServerScreen extends AbstractContainerScreen<ServerMenu> {
             if (s.hasItem()) continue;
             ResourceLocation icon = null;
             if (s instanceof ServerMenu.ChipSlot cs) {
-                icon = cs.k == ServerInventory.CPU ? ICON_CPU : cs.k == ServerInventory.GPU ? ICON_GPU : ICON_MEM;
+                icon = parts.boardKind(cs.board) == ServerBoardItem.Kind.STORAGE ? ICON_DISK
+                        : cs.k == ServerInventory.CPU ? ICON_CPU : cs.k == ServerInventory.GPU ? ICON_GPU : ICON_MEM;
             } else if (s.index < ServerInventory.BOARDS) {
                 icon = BOARD;
             } else if (s.index == ServerInventory.SIZE) {

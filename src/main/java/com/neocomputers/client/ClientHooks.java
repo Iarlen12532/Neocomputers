@@ -11,12 +11,10 @@ public final class ClientHooks {
     /** Clique direito no monitor: abre a tela do gabinete encostado nele. */
     public static void openMonitor(Level level, BlockPos monitorPos) {
         Minecraft mc = Minecraft.getInstance();
-        for (Direction d : Direction.values()) {
-            BlockPos p = monitorPos.relative(d);
-            if (level.getBlockEntity(p) instanceof ComputerCaseBlockEntity) {
-                mc.setScreen(new MonitorScreen(p));
-                return;
-            }
+        BlockPos p = MonitorGroup.of(level, monitorPos).findCase(level);     // vale para o grupo inteiro de monitores
+        if (p != null) {
+            mc.setScreen(new MonitorScreen(p));
+            return;
         }
         if (mc.player != null) mc.player.displayClientMessage(Component.literal("Encoste o monitor em um gabinete."), true);
     }

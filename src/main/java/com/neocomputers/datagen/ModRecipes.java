@@ -28,6 +28,10 @@ public class ModRecipes extends RecipeProvider {
         ItemLike iron = Items.IRON_INGOT, red = Items.REDSTONE, gold = Items.GOLD_INGOT, nug = Items.GOLD_NUGGET,
                 dia = Items.DIAMOND, glass = Items.GLASS_PANE, btn = Items.STONE_BUTTON;
 
+        // EEPROM sozinha na bancada = EEPROM limpa (volta ao NeoBIOS padrao); salva quem gravou um firmware que nao inicia
+        net.minecraft.data.recipes.ShapelessRecipeBuilder.shapeless(RecipeCategory.MISC, ModItems.EEPROM.get())
+                .requires(ModItems.EEPROM.get()).unlockedBy("has_eeprom", has(ModItems.EEPROM.get()))
+                .save(o, net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(com.neocomputers.NeoComputers.MOD_ID, "eeprom_reset"));
         shaped(o, ModBlocks.COMPUTER_CASE.get(), 1, new String[]{"III", "IRI", "III"}, 'I', iron, 'R', red);
         shaped(o, ModBlocks.MONITOR.get(), 1, new String[]{"III", "IGI", "IRI"}, 'I', iron, 'G', glass, 'R', red);
         shaped(o, ModBlocks.KEYBOARD.get(), 1, new String[]{"BBB", "III"}, 'B', btn, 'I', iron);
@@ -53,6 +57,7 @@ public class ModRecipes extends RecipeProvider {
         shaped(o, ModItems.PHONE.get(), 1, new String[]{"IGI", "RCR", "IMI"},
                 'I', iron, 'G', glass, 'R', red, 'C', ModItems.CPU_1.get(), 'M', ModItems.MEMORY_1.get());
 
+        shaped(o, ModItems.SERVER_BOARD_STORAGE.get(), 1, new String[]{"IGI", "RHR", "III"}, 'I', iron, 'G', gold, 'R', red, 'H', ModItems.HDD.get());
         shaped(o, ModItems.HDD.get(), 1, new String[]{"III", "IGI", "IRI"}, 'I', iron, 'G', nug, 'R', red);
         shaped(o, ModItems.SSD.get(), 1, new String[]{"GRG", "IMI", "III"}, 'G', nug, 'R', red, 'I', iron, 'M', ModItems.MEMORY_1.get());
         shaped(o, ModItems.SSD_PRO.get(), 1, new String[]{"DDD", "RSR", "III"}, 'D', dia, 'R', red, 'S', ModItems.SSD.get(), 'I', iron);

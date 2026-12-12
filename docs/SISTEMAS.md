@@ -24,6 +24,24 @@
 - Boot automatico: crie `/init.lua` no disco. Para trocar o firmware inteiro: `flash arquivo.lua` (EEPROM aceita 4096 bytes)
   e `flash -r` volta ao NeoBIOS.
 
+## Recuperar uma EEPROM com firmware que nao inicia
+- Se o firmware da EEPROM quebrar nos primeiros ~10 segundos, a maquina **cai sozinha no NeoBIOS** (aviso no chat) e a
+  EEPROM nao e alterada. No shell, `flash -r` limpa a EEPROM.
+- Se mesmo assim ficar travada (tela preta sem erro): coloque a EEPROM **sozinha na bancada de criacao** e pegue o
+  resultado: volta uma EEPROM limpa (o NeoBIOS padrao volta a valer).
+- `component.list("tipo")()` agora funciona como no OpenComputers (a tabela tambem e um iterador), e existem
+  `computer.getBootAddress()` / `setBootAddress()` (guardados nos dados da EEPROM) para firmwares do OC.
+
+## Monitores juntos
+Monitores na mesma direcao, lado a lado e/ou empilhados, formando um retangulo completo, viram **uma tela so**
+(2x1, 2x2, 3x2...). A imagem continua de um bloco para o outro. Basta um deles encostar no gabinete. Clique direito em
+qualquer um abre a tela do computador.
+
+## Notebooks e servidores
+- Notebook: slots de CPU, GPU, disco e **2 de memoria** (a RAM total = RAM do modelo + pentes).
+- Servidor: nova **Placa de Armazenamento** (4 slots de HD/SSD). Cada disco vira um sistema de arquivos no servidor.
+  Tambem ha 1 slot de disco ao lado da EEPROM.
+
 ## Diagnostico de erros
 Quando um programa falha, o shell mostra `arquivo:linha: erro` e o texto da linha. Para ver o inicio de um arquivo:
 `head -n 20 /tmp/arquivo.lua`, `lines /tmp/arquivo.lua 60 80` (linhas de 60 a 80) ou `cat -n arquivo.lua`.

@@ -59,6 +59,8 @@ public final class ModItems {
             ITEMS.registerItem("server_board_compute", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.COMPUTE));
     public static final DeferredItem<ServerBoardItem> SERVER_BOARD_GRAPHICS =
             ITEMS.registerItem("server_board_graphics", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.GRAPHICS));
+    public static final DeferredItem<ServerBoardItem> SERVER_BOARD_STORAGE =
+            ITEMS.registerItem("server_board_storage", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.STORAGE));
     public static final DeferredItem<ServerBoardItem> SERVER_BOARD_LINK =
             ITEMS.registerItem("server_board_link", p -> new ServerBoardItem(p.stacksTo(16), ServerBoardItem.Kind.LINK));
     public static final DeferredItem<Item> SIM_CARD = ITEMS.registerSimpleItem("sim_card");

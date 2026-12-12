@@ -181,13 +181,19 @@ public class ComputerCaseBlockEntity extends AddressedBlockEntity {
         }
         applyGrid(level, m, sp);
         screen.clear(0);
-        m.start(eeprom.codeOrDefault(), level.getGameTime());
+        m.startWithFallback(eeprom.codeOrDefault(), com.neocomputers.vm.DefaultBios.CODE, level.getGameTime());
     }
 
     /** HD/SSD dos slots (cada um e uma pasta no mundo) + /tmp limpo a cada boot. */
+    /** Discos extras (servidores: placas de armazenamento). */
+    protected java.util.List<ItemStack> extraDisks() { return java.util.List.of(); }
+
     private void addStorage(ServerLevel level, LuaMachine m, String addr) {
-        for (int slot : new int[] {CaseInventory.HD0, CaseInventory.HD1}) {
-            ItemStack st = inv.getStackInSlot(slot);
+        java.util.List<ItemStack> disks = new java.util.ArrayList<>();
+        disks.add(inv.getStackInSlot(CaseInventory.HD0));
+        disks.add(inv.getStackInSlot(CaseInventory.HD1));
+        disks.addAll(extraDisks());
+        for (ItemStack st : disks) {
             if (!(st.getItem() instanceof ComponentItem ci) || ci.kind() != ComponentItem.Kind.STORAGE) continue;
             String id = st.get(ModDataComponents.DISK.get());
             if (id == null || !DiskStore.validId(id)) {

@@ -79,6 +79,38 @@ public final class LuaMachine {
 
     // ---------- ciclo de vida ----------
 
+    private String fallbackCode;
+    private boolean usingFallback;
+
+    /** Inicia com um firmware; se ele quebrar logo no comeco (ate ~10 s), cai para o firmware padrao em vez de morrer. */
+    public synchronized void startWithFallback(String code, String fallback, long tick) {
+        this.fallbackCode = fallback;
+        this.usingFallback = code.equals(fallback);
+        start(code, tick);
+    }
+
+    private boolean tryFallback(String msg) {
+        if (fallbackCode == null || usingFallback || nowTick - startTick > 200) return false;
+        usingFallback = true;
+        output.add("[erro] firmware da EEPROM falhou: " + msg);
+        output.add("[NeoBIOS] iniciando o firmware padrao. A EEPROM nao foi alterada (use 'flash -r' para limpar).");
+        synchronized (this) {
+            long tk = nowTick;
+            stopInternal(State.NEW);
+            signals.clear();
+            try {
+                build(fallbackCode);
+                startTick = tk; nowTick = tk; wakeTick = 0;
+                pending = Pending.NONE;
+                state = State.RUNNING;
+                for (Component c : components.values()) c.onStart();
+            } catch (Throwable t) {
+                crash("falha ao iniciar o firmware padrao: " + t);
+            }
+        }
+        return true;
+    }
+
     public synchronized void start(String code, long tick) {
         stopInternal(State.NEW);
         signals.clear();
@@ -137,7 +169,9 @@ public final class LuaMachine {
             if (state != State.RUNNING) return;
 
             if (!r.arg1().toboolean()) {
-                crash(r.arg(2).tojstring());
+                String msg = r.arg(2).tojstring();
+                if (tryFallback(msg)) return;
+                crash(msg);
                 return;
             }
             Pending p = pending;
@@ -239,6 +273,21 @@ public final class LuaMachine {
             return LuaValue.NONE;
         }));
         // compatibilidade com programas do OpenComputers
+        computer.set("getBootAddress", fn(a -> {
+            for (Component c : components.values()) {
+                if (c.type().equals("eeprom")) {
+                    LuaValue v = c.invoke("getData", LuaValue.NONE).arg1();
+                    return v.isstring() && !v.tojstring().isEmpty() ? v : LuaValue.NIL;
+                }
+            }
+            return LuaValue.NIL;
+        }));
+        computer.set("setBootAddress", fn(a -> {
+            for (Component c : components.values()) {
+                if (c.type().equals("eeprom")) { c.invoke("setData", a.arg1().isnil() ? LuaValue.valueOf("") : a.arg1()); break; }
+            }
+            return LuaValue.NONE;
+        }));
         computer.set("tmpAddress", fn(a -> LuaValue.valueOf(com.neocomputers.storage.DiskVolume.tmpAddress(address))));
         computer.set("freeMemory", fn(a -> LuaValue.valueOf(totalMemoryKb * 1024 * 0.75)));
         computer.set("energy", fn(a -> LuaValue.valueOf(1000)));
@@ -253,11 +302,17 @@ public final class LuaMachine {
     private void installComponent(Globals g) {
         final Map<String, Component> comps = Collections.unmodifiableMap(new LinkedHashMap<>(components));
         LuaTable t = new LuaTable();
+        final LuaTable callMeta = new LuaTable();
+        // como no OpenComputers: a tabela devolvida tambem funciona como iterador (component.list("gpu")())
+        callMeta.set("__call", fn(a -> a.arg1().checktable().next(a.arg(2))));
         t.set("list", fn(a -> {
             String filter = a.optjstring(1, null);
+            boolean exact = a.optboolean(2, false);
             LuaTable out = new LuaTable();
             for (Component c : comps.values())
-                if (filter == null || c.type().contains(filter)) out.set(c.address(), LuaValue.valueOf(c.type()));
+                if (filter == null || (exact ? c.type().equals(filter) : c.type().contains(filter)))
+                    out.set(c.address(), LuaValue.valueOf(c.type()));
+            out.setmetatable(callMeta);
             return out;
         }));
         t.set("type", fn(a -> {

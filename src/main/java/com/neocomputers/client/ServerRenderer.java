@@ -81,7 +81,8 @@ public class ServerRenderer implements BlockEntityRenderer<ServerBlockEntity> {
             if (kinds.length <= i || kinds[i] == 0) continue;
             float y0 = SLOT_BASE + SLOT_STEP * (SLOTS - 1 - i), y1 = y0 + SLOT_H, zf = Z_FRONT - pull[i];
             int row = kinds[i] == 1 ? 2 : kinds[i] == 2 ? 1 : 0;
-            float v0 = row * 10f / 128f, v1 = (row * 10f + 10f) / 128f, u1 = 40f / 128f;
+            float vy = kinds[i] == 4 ? 70f : row * 10f;                 // 4 = placa de armazenamento (faixa verde)
+            float v0 = vy / 128f, v1 = (vy + 10f) / 128f, u1 = 40f / 128f;
             quad(vc, pose, light, 0xFFFFFF, 255, 0, 0, -1,
                     p(X_LEFT, y1, zf, 0f, v0), p(X_RIGHT, y1, zf, u1, v0),
                     p(X_RIGHT, y0, zf, u1, v1), p(X_LEFT, y0, zf, 0f, v1));

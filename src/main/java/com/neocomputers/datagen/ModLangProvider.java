@@ -36,6 +36,7 @@ public class ModLangProvider extends LanguageProvider {
         add(ModBlocks.CELL_ANTENNA.get(), t("Cell Antenna", "Antena de Celular"));
         add(ModItems.SERVER_BOARD_COMPUTE.get(), t("Compute Board", "Placa de Computacao"));
         add(ModItems.SERVER_BOARD_GRAPHICS.get(), t("Graphics Board", "Placa Grafica"));
+        add(ModItems.SERVER_BOARD_STORAGE.get(), t("Storage Board", "Placa de Armazenamento"));
         add(ModItems.SERVER_BOARD_LINK.get(), t("Link Board", "Placa de Enlace"));
         add(ModItems.SIM_CARD.get(), t("SIM Card", "Chip SIM"));
         add(ModBlocks.COOLER.get(), t("Cooling Unit", "Unidade de Refrigeracao"));

@@ -17,8 +17,8 @@ import net.minecraft.world.item.ItemStack;
 public class LaptopScreen extends AbstractContainerScreen<LaptopMenu> {
     private static final ResourceLocation BG = tex("background");
     private static final ResourceLocation SLOT = tex("slot");
-    private static final ResourceLocation[] ICONS = {tex("icon_cpu"), tex("icon_gpu"), tex("icon_disk")};
-    private static final String[] NAMES = {"CPU", "GPU", "Disco"};
+    private static final ResourceLocation[] ICONS = {tex("icon_cpu"), tex("icon_gpu"), tex("icon_disk"), tex("icon_memory"), tex("icon_memory")};
+    private static final String[] NAMES = {"CPU", "GPU", "Disco", "RAM", "RAM"};
     private PowerButton power;
 
     private static ResourceLocation tex(String n) {
@@ -34,7 +34,7 @@ public class LaptopScreen extends AbstractContainerScreen<LaptopMenu> {
     @Override
     protected void init() {
         super.init();
-        power = addRenderableWidget(new PowerButton(leftPos + 152, topPos + 52, menu::isOn, () -> {
+        power = addRenderableWidget(new PowerButton(leftPos + 150, topPos + 58, menu::isOn, () -> {
             if (minecraft != null && minecraft.gameMode != null)
                 minecraft.gameMode.handleInventoryButtonClick(menu.containerId, 0);
         }));
@@ -56,7 +56,7 @@ public class LaptopScreen extends AbstractContainerScreen<LaptopMenu> {
     protected void renderBg(GuiGraphics g, float pt, int mx, int my) {
         g.blit(BG, leftPos, topPos, 0, 0, imageWidth, imageHeight);
         for (int i = 0; i < LaptopMenu.PARTS; i++) {
-            int x = leftPos + LaptopMenu.PART_X[i] - 1, y = topPos + LaptopMenu.PART_Y - 1;
+            int x = leftPos + LaptopMenu.PART_X[i] - 1, y = topPos + LaptopMenu.PART_Y[i] - 1;
             g.blit(SLOT, x, y, 0f, 0f, 18, 18, 18, 18);
             if (menu.slots.get(i).getItem().isEmpty()) g.blit(ICONS[i], x + 1, y + 1, 0f, 0f, 16, 16, 16, 16);
         }
@@ -66,23 +66,25 @@ public class LaptopScreen extends AbstractContainerScreen<LaptopMenu> {
     protected void renderLabels(GuiGraphics g, int mx, int my) {
         LaptopModel m = model();
         g.drawString(font, title, 8, 5, 0x404040, false);
-        for (int i = 0; i < LaptopMenu.PARTS; i++) g.drawString(font, NAMES[i], LaptopMenu.PART_X[i], 22, 0x404040, false);
-        ItemStack cpu = menu.slots.get(0).getItem(), gpu = menu.slots.get(1).getItem(), disk = menu.slots.get(2).getItem();
+        for (int i = 0; i < 3; i++) g.drawString(font, NAMES[i], LaptopMenu.PART_X[i], 21, 0x404040, false);
+        g.drawString(font, "RAM", 3, 64, 0x404040, false);
+        ItemStack cpu = menu.slots.get(0).getItem(), gpu = menu.slots.get(1).getItem();
         int cpuT = cpu.getItem() instanceof ComponentItem c ? c.tier() : 0;
         int gpuT = gpu.getItem() instanceof ComponentItem c ? c.tier() : 0;
         int[] res = ComponentItem.gpuMax(Math.max(1, gpuT));
-        g.drawString(font, cpuT == 0 ? "Sem CPU" : "x" + ComponentItem.cpuMultiplier(cpuT), 8, 56, cpuT == 0 ? 0xA02020 : 0x206020, false);
-        g.drawString(font, (gpuT == 0 ? "Integrada " : "T" + gpuT + " ") + res[0] + "x" + res[1], 52, 56, 0x206020, false);
-        String d = disk.getItem() instanceof ComponentItem c && c.kind() == ComponentItem.Kind.STORAGE
-                ? ComponentItem.storageName(c.tier()) + " " + (ComponentItem.storageBytes(c.tier()) >> 20) + "MB" : "Sem disco";
-        g.drawString(font, d, 8, 68, 0x707070, false);
-        g.drawString(font, m.memoryKb + " KB de RAM", 80, 68, 0x707070, false);
+        int ram = m.memoryKb;
+        for (int i = 3; i < 5; i++) {
+            if (menu.slots.get(i).getItem().getItem() instanceof ComponentItem c && c.kind() == ComponentItem.Kind.MEMORY) ram += ComponentItem.memoryKb(c.tier());
+        }
+        g.drawString(font, "T" + Math.max(1, gpuT) + " " + res[0] + "x" + res[1], 86, 58, 0x206020, false);
+        g.drawString(font, cpuT == 0 ? "Sem CPU" : "CPU x" + ComponentItem.cpuMultiplier(cpuT), 86, 68, cpuT == 0 ? 0xA02020 : 0x206020, false);
+        g.drawString(font, "RAM " + ram + "K", 86, 78, 0x707070, false);
         String st;
         int color = 0x404040;
-        if (!menu.isOn() && menu.missingCpu()) { st = "Falta CPU"; color = 0xA02020; }
-        else if (!menu.isOn()) st = menu.state() == 3 ? "Erro (veja o chat)" : "Desligado";
-        else st = switch (menu.state()) { case 1 -> "Ligado"; case 3 -> "Erro (veja o chat)"; default -> "Iniciando..."; };
-        g.drawString(font, st, 104, 20, color, false);
+        if (!menu.isOn() && menu.missingCpu()) { st = "Sem CPU"; color = 0xA02020; }
+        else if (!menu.isOn()) st = menu.state() == 3 ? "ERRO" : "OFF";
+        else st = switch (menu.state()) { case 1 -> "ON"; case 3 -> "ERRO"; default -> "..."; };
+        g.drawString(font, st, 134, 21, color, false);
     }
 
     @Override

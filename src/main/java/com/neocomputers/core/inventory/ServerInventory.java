@@ -30,6 +30,7 @@ public class ServerInventory extends ItemStackHandler {
             case COMPUTE -> k <= RAM0 + RAM_COUNT - 1;
             case GRAPHICS -> k == GPU;
             case LINK -> false;
+            case STORAGE -> k >= RAM0 && k < RAM0 + RAM_COUNT;      // 4 slots de disco
         };
     }
 
@@ -43,6 +44,7 @@ public class ServerInventory extends ItemStackHandler {
         if (slot < BOARDS) return st.getItem() instanceof ServerBoardItem;
         int idx = slot - BOARDS, b = idx / CHIPS, k = idx % CHIPS;
         if (!(st.getItem() instanceof ComponentItem ci) || !chipEnabled(b, k)) return false;
+        if (boardKind(b) == ServerBoardItem.Kind.STORAGE) return ci.kind() == ComponentItem.Kind.STORAGE;
         return switch (k) {
             case CPU -> ci.kind() == ComponentItem.Kind.CPU;
             case GPU -> ci.kind() == ComponentItem.Kind.GPU;
@@ -90,6 +92,19 @@ public class ServerInventory extends ItemStackHandler {
             if (boardKind(b) == ServerBoardItem.Kind.GRAPHICS) t = Math.max(t, tier(chipSlot(b, GPU)));
         }
         return t;
+    }
+
+    /** Discos (HD/SSD) das placas de armazenamento. */
+    public java.util.List<ItemStack> storageStacks() {
+        java.util.List<ItemStack> l = new java.util.ArrayList<>();
+        for (int b = 0; b < BOARDS; b++) {
+            if (boardKind(b) != ServerBoardItem.Kind.STORAGE) continue;
+            for (int r = 0; r < RAM_COUNT; r++) {
+                ItemStack st = getStackInSlot(chipSlot(b, RAM0 + r));
+                if (st.getItem() instanceof ComponentItem ci && ci.kind() == ComponentItem.Kind.STORAGE) l.add(st);
+            }
+        }
+        return l;
     }
 
     public boolean hasLink() {
