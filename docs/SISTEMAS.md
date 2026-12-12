@@ -52,6 +52,7 @@ A GPU de OC (`require("component").gpu`) e emulada em cima de uma grade de texto
   Scripts e programas de texto simples costumam rodar; instaladores grandes podem falhar. Use o `wget` para testar.
 - Sem tela de cores indexadas (paleta) e sem caracteres Unicode fora do que a fonte 5x7 desenha.
 - Internet: so HTTP/HTTPS. Redes locais (127.x, 192.168.x, 10.x) ficam **bloqueadas** por padrao.
+  Tela: as chaves `maxPixelWidth`/`maxPixelHeight` (padrao 960x400) limitam a resolucao; saves com a config antiga usam o padrao novo.
   Config (`neocomputers-common.toml`, secao `internet`): `enabled`, `allowLocalNetwork`, `maxResponseBytes`, `timeoutSeconds`.
 
 ## Celular: camera com previa

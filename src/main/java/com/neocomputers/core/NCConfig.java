@@ -58,8 +58,8 @@ public final class NCConfig {
         SCREEN_DEFAULT_WIDTH = b.comment("Resolucao inicial do monitor (pixels).").defineInRange("defaultWidth", 320, 16, 1024);
         SCREEN_DEFAULT_HEIGHT = b.defineInRange("defaultHeight", 200, 16, 1024);
         SCREEN_MAX_WIDTH = b.comment("Resolucao maxima que o Lua pode pedir (frames muito grandes e incompressiveis sao descartados).")
-                .defineInRange("maxWidth", 960, 16, 1024);
-        SCREEN_MAX_HEIGHT = b.defineInRange("maxHeight", 400, 16, 1024);
+                .defineInRange("maxPixelWidth", 960, 16, 1024);
+        SCREEN_MAX_HEIGHT = b.defineInRange("maxPixelHeight", 400, 16, 1024);
         b.pop();
         b.push("datacenter");
         DC_REQUIRE_ENERGY = b.comment("Data centers consomem FE e so funcionam com energia.").define("requireEnergy", false);
